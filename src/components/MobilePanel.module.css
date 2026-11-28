@@ -1,0 +1,16 @@
+.backdrop { position: fixed; inset: 0; z-index: 80; background: rgb(16 37 65 / 42%); }
+.panel { position: fixed; z-index: 81; display: flex; flex-direction: column; background: var(--iapteca-surface); color: var(--iapteca-heading); outline: none; }
+.page { inset: 0; height: 100dvh; }
+.sheetBackdrop { z-index: 82; }
+.sheet { z-index: 83; inset: auto 0 0; max-height: 90dvh; padding: 12px 16px max(24px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+.heading { display: flex; min-height: 64px; align-items: center; gap: 8px; padding: 10px 16px; flex-shrink: 0; }
+.sheet .heading { min-height: 44px; padding: 0; }
+.title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; color: var(--iapteca-text); cursor: pointer; }
+.action { display: flex; margin-left: auto; align-items: center; }
+.action > button:not(.close) { min-height: 44px; color: var(--iapteca-primary); font-size: 14px; cursor: pointer; }
+.body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 16px 32px; }
+.sheet .body { flex: 0 1 auto; padding: 8px 0 0; }
+.footer { flex-shrink: 0; padding: 16px 16px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid var(--iapteca-border); }
+.footer > button { width: 100%; }
+.panel a:focus-visible, .panel button:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 2px; }

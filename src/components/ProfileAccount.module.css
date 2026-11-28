@@ -62,3 +62,24 @@
 .toast > button { position: absolute; right: 12px; top: 12px; width: 24px; height: 24px; display: grid; place-items: center; color: var(--iapteca-muted); cursor: pointer; }
 .fieldError { color: var(--iapteca-error-ink); font-size: 14px; line-height: 18px; }
 .form input[aria-invalid=true] { border-color: var(--iapteca-error); }
+@media (max-width: 1000px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .page { width: calc(100% - 32px); padding: 24px 0 32px; min-height: 0; }
+  .breadcrumbs { line-height: 20px; margin-bottom: 24px; overflow-wrap: anywhere; }
+  .page h1 { font-size: 28px; line-height: 36px; margin-bottom: 16px; }
+  .subtitle { line-height: 24px; margin-bottom: 24px; }
+  .columns { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .sidebar, .card { padding: 16px; }
+  .main, .card, .form { gap: 16px; }
+  .identity { padding-bottom: 16px; margin-bottom: 8px; }
+  .fields, .passwordGrid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .passwordGrid .passwordLabel:first-child, .passwordGrid .passwordLabel:nth-child(2), .passwordGrid .passwordLabel:nth-child(3) { grid-column: auto; grid-row: auto; }
+  .passwordLabel { max-width: none; }
+  .row { flex-wrap: wrap; gap: 16px; }
+  .passwordActions { flex-direction: column; align-items: stretch; gap: 12px; }
+  .passwordActions button { width: 100%; min-height: 48px; white-space: normal; }
+  .toast { width: calc(100% - 32px); right: 16px; top: 80px; }
+}

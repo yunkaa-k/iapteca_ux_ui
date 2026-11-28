@@ -58,10 +58,11 @@ export function HomePage({ featuredMedications, kits = [] }: { featuredMedicatio
                 <span>Ліки поруч,</span>
                 <span>коли вони потрібні</span>
               </h1>
-              <p className={styles.heroDescription}>
+              <p className={`${styles.heroDescription} ${styles.desktopDescription}`}>
                 <span>Швидкий пошук, вигідні аналоги та зручне отримання —</span>
                 <span>все для вашого здоров’я.</span>
               </p>
+              <p className={styles.mobileDescription}>Швидкий пошук ліків та зручне отримання — усе для вашого здоров’я.</p>
             </div>
 
             <div className={styles.heroSearchGroup}>
@@ -77,7 +78,7 @@ export function HomePage({ featuredMedications, kits = [] }: { featuredMedicatio
                 <button className={styles.searchButton} type="submit">Знайти</button>
               </form>
               <div className={styles.popularSearches}>
-                <span>Популярні запити:</span>
+                <span><span className={styles.desktopDescription}>Популярні запити:</span><span className={styles.mobileDescription}>Популярне:</span></span>
                 <div className={styles.searchChips}>
                   {popularSearches.map((query) => (
                     <Link key={query} href={`/catalog?search=${encodeURIComponent(query)}`}>

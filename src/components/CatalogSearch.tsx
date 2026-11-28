@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchHistoryStore } from '@/lib/store/searchHistoryStore';
 import { useHydrated } from '@/lib/useHydrated';
 import { popularQueries, suggestedQueries, symptomCategories, type SearchSuggestions } from '@/lib/searchSuggestions';
@@ -21,6 +23,7 @@ function PopularQueries({ heading, onChoose }: { heading: string; onChoose: (ter
 }
 
 export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, onBrowseCatalog }: { initialValue: string; disabled: boolean; onSearch: (query: string) => void; onCategory: (category: string) => void; onBrowseCatalog: () => void }) {
+  const isMobile = useIsMobile();
   const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
   const [response, setResponse] = useState<ResponseState | null>(null);
@@ -39,6 +42,13 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
   const query = value.trim();
   const requestKey = `${query}:${retry}`;
   const current = response?.key === requestKey ? response : null;
+
+  useEffect(() => {
+    if (!isMobile || !open) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = before; };
+  }, [isMobile, open]);
 
   useEffect(() => {
     if (initialValue) remember(initialValue);
@@ -102,7 +112,16 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
   const allResultsQuery = ingredient?.toLocaleLowerCase('uk-UA').startsWith(query.toLocaleLowerCase('uk-UA')) ? ingredient.toLocaleLowerCase('uk-UA') : query;
 
   return (
-    <div className={styles.wrapper} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(); }}>
+    <div className={styles.wrapper} data-mobile-open={isMobile && open ? true : undefined}
+      onKeyDownCapture={event => {
+        if (!isMobile || !open || event.key !== 'Tab') return;
+        const targets = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]')];
+        const first = targets[0], last = targets.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(); }}>
+      {isMobile && open && <button type="button" className={styles.mobileBack} onClick={() => close(true)}><ArrowLeft size={20} aria-hidden="true" />Назад</button>}
       <form className={styles.search} role="search" onSubmit={(event) => { event.preventDefault(); chooseSearch(value); }}>
         <Image src="/images/home/search.svg" alt="" width={20} height={20} />
         <label className="sr-only" htmlFor="catalog-search">Назва або діюча речовина</label>

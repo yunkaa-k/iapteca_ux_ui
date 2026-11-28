@@ -1,4 +1,6 @@
-.page { width: min(1240px, calc(100% - 48px)); margin-inline: auto; min-height: 640px; padding: 40px 0 80px; color: var(--iapteca-text); }
+.page { width: min(1240px, calc(100% - 48px)); margin-inline: auto; min-height: 640px; padding: 48px 0 80px; color: var(--iapteca-text); }
+.breadcrumbs { display: flex; gap: 3px; margin-bottom: 12px; color: var(--iapteca-muted); font-size: 14px; line-height: 19px; }
+.breadcrumbs a:hover { color: var(--iapteca-primary); }
 .heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 24px; }
 .heading h1 { color: var(--iapteca-heading); font-size: 32px; line-height: 44px; font-weight: 700; margin: 0; }
 .heading > a { display: inline-flex; align-items: center; gap: 8px; color: var(--iapteca-primary); font-size: 14px; }
@@ -40,7 +42,7 @@
 .prescription { background: #ebf2ff; border-radius: 12px; padding: 20px; color: var(--iapteca-heading); font-size: 16px; }
 .prescription strong { font-weight: 500; }
 .prescription p { font-size: 13px; line-height: 20px; color: var(--iapteca-text-secondary); margin: 8px 0 0; }
-.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 322px; gap: 16px; padding: 48px; border-radius: 16px; border: 1px solid var(--iapteca-border); background: white; text-align: center; }
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 326px; gap: 16px; padding: 48px; border-radius: 16px; border: 1px solid var(--iapteca-border); background: white; text-align: center; }
 .emptyIcon { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: #ebf2ff; color: var(--iapteca-primary); }
 .empty h2 { font-size: 24px; font-weight: 600; color: var(--iapteca-heading); margin: 0; }
 .empty p { color: var(--iapteca-muted); font-size: 14px; line-height: normal; margin: 0; }
@@ -50,3 +52,36 @@
 .undo button:last-child { margin-left: auto; font-size: 24px; }
 .page button:disabled { opacity: .5; cursor: default; }
 .page button:focus-visible, .page a:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .page { width: calc(100% - 32px); min-height: 0; padding: 24px 0 32px; }
+  .breadcrumbs { line-height: 20px; margin-bottom: 16px; }
+  .heading { gap: 12px; margin-bottom: 16px; }
+  .heading h1 { font-size: 28px; line-height: 36px; }
+  .heading > a { min-height: 44px; }
+  .layout { gap: 16px; }
+  .item { display: grid; grid-template-columns: 88px minmax(0,1fr) 90px; grid-template-areas: 'photo title title' 'photo description description' 'status status remove' 'divider divider divider' 'labels labels unit' 'quantity quantity price'; gap: 12px; padding: 16px; min-height: 259px; align-items: center; }
+  .item::after { content: ''; grid-area: divider; height: 1px; background: var(--iapteca-border); }
+  .image { grid-area: photo; width: 88px; height: 64px; }
+  .details, .itemHeading, .bottom, .bottom > div:first-child, .linePrice { display: contents; }
+  .itemHeading > a { grid-area: title; font-size: 16px; line-height: 24px; font-weight: 500; }
+  .remove { grid-area: remove; min-height: 44px; margin: 0; text-align: right; }
+  .description { grid-area: description; margin: 0; }
+  .statuses { grid-area: status; gap: 8px; font-size: 12px; flex-wrap: wrap; }
+  .otc, .rxBadge { padding: 4px 8px; }
+  .quantityLabel { grid-area: labels; margin: 0; font-size: 14px; line-height: 20px; }
+  .quantity { grid-area: quantity; height: 48px; }
+  .quantity button { height: 44px; }
+  .linePrice > span { grid-area: unit; font-size: 14px; line-height: 20px; text-align: right; }
+  .linePrice > strong { grid-area: price; text-align: right; font-size: 20px; line-height: 28px; }
+  .summary { padding: 16px; gap: 16px; }
+  .summary dl { gap: 16px; }
+  .summary h2 { line-height: 28px; }
+  .prescription { padding: 16px; }
+  .empty { min-height: 318px; padding: 24px 16px; }
+  .empty .primary { max-width: 100%; }
+  .undo { flex-wrap: wrap; padding: 16px; }
+}

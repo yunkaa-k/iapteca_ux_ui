@@ -173,3 +173,24 @@
 }
 
 .favoriteActive img { filter: none; }
+
+@media (max-width: 767px) {
+  .featuredCard { min-height: 304px; padding: 12px; gap: 8px; }
+  .featuredImage { height: 96px; }
+  .featuredTitle { display: -webkit-box; min-height: 48px; max-height: 48px; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; line-height: 24px; }
+  .featuredSummary { min-height: 40px; max-height: 40px; line-height: 20px; -webkit-line-clamp: 2; }
+  .featuredAvailability { min-height: 20px; font-size: 12px; line-height: 20px; gap: 6px; }
+  .featuredFooter { min-height: 44px; }
+  .featuredFooter strong { font-size: 16px; line-height: 24px; }
+  .featuredCartButton { width: 44px; height: 44px; flex-shrink: 0; }
+  .favoriteButton { width: 44px; height: 44px; top: 4px; right: 4px; padding: 10px; }
+  .prescriptionMedia .featuredImage { height: 60px; }
+  .prescriptionBadge { min-height: 28px; max-width: 100%; font-size: 11px; line-height: 16px; gap: 4px; padding: 4px 6px; }
+  .alternativeCard { min-height: 350px; }
+  .alternativeCard .featuredImage { width: 100%; height: 96px; }
+  .alternativeCard .featuredDetails { gap: 8px; }
+  .alternativeCard .featuredTitle { min-height: 48px; font-size: 16px; line-height: 24px; font-weight: 500; }
+  .alternativeCard .featuredFooter { flex-direction: column; align-items: stretch; gap: 12px; }
+  .alternativeCard .featuredPrice { gap: 4px; }
+  .alternativeCard .featuredPrice > span, .doseNote { font-size: 12px; line-height: 18px; }
+}

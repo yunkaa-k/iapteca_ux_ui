@@ -1,5 +1,5 @@
 .footer {
-  min-height: 236px;
+  min-height: 233px;
   background: #102541;
   color: #fff;
 }
@@ -7,7 +7,7 @@
 .inner {
   display: flex;
   width: min(1240px, calc(100% - 48px));
-  min-height: 236px;
+  min-height: 233px;
   flex-direction: column;
   margin: 0 auto;
   gap: 20px;
@@ -18,6 +18,7 @@
   display: grid;
   grid-template-columns: 340fr 215fr 250fr 285fr;
   gap: 48px;
+  min-height: 112px;
   padding-bottom: 24px;
 }
 
@@ -26,9 +27,10 @@
 }
 
 .brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 32px;
   color: #fff;
   font-size: 23px;
   font-weight: 700;
@@ -55,13 +57,13 @@
   color: #fff;
   font-size: 15px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 23px;
 }
 
 .column a {
   color: #f4f7f9;
   font-size: 14px;
-  line-height: 24px;
+  line-height: 22px;
   text-decoration: none;
 }
 
@@ -88,4 +90,21 @@
   color: #aac0d9;
   font-size: 12px;
   line-height: 19px;
+}
+
+@media (max-width: 1000px) {
+  .mainRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .legalRow { flex-wrap: wrap; }
+}
+
+@media (max-width: 767px) {
+  .inner { width: calc(100% - 32px); min-height: 0; padding: 32px 0 24px; gap: 24px; }
+  .mainRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; min-height: 0; padding-bottom: 0; }
+  .brandBlock { grid-column: 1 / -1; max-width: none; }
+  .brand { min-height: 30px; font-size: 24px; }
+  .brandBlock p { margin-top: 24px; font-size: 16px; line-height: 24px; }
+  .column { gap: 12px; }
+  .column h2 { margin: 0; font-size: 16px; line-height: 24px; }
+  .column a { font-size: 14px; line-height: 20px; }
+  .legalRow { flex-direction: column; align-items: flex-start; gap: 12px; min-height: 77px; padding-top: 24px; font-size: 12px; line-height: 20px; }
 }

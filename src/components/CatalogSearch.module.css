@@ -92,3 +92,20 @@
 .correction:hover { text-decoration: underline; }
 .recovery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .panel button:focus-visible, .panel a:focus-visible, .submit:focus-visible, .clearQuery:focus-visible { outline: 3px solid var(--iapteca-primary); outline-offset: 2px; }
+
+.mobileBack { display: none; }
+@media (max-width: 767px) {
+  .search { width: 100%; gap: 8px; padding-left: 12px; }
+  .submit { min-width: 78px; padding: 10px 12px; }
+  .search input { font-size: 16px; }
+  .clearQuery { width: 28px; flex-basis: 28px; }
+  .wrapper[data-mobile-open] { position: fixed; inset: 64px 0 0; z-index: 55; padding: 0 16px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--iapteca-surface); }
+  .mobileBack { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--iapteca-primary); font-size: 16px; }
+  .panel, .productPanel { position: static; width: 100%; max-height: none; padding: 16px 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .initialPanel { gap: 24px; }
+  .initialPanel .section { padding: 0; }
+  .columns { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .queries { padding: 0 0 24px; border-right: 0; border-bottom: 1px solid var(--iapteca-border); }
+  .symptoms { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .productName { overflow-wrap: anywhere; }
+}

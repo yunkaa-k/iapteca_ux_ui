@@ -1,14 +1,14 @@
-.page { width: min(1240px, calc(100% - 48px)); margin-inline: auto; padding: 40px 0 80px; color: var(--iapteca-text); }
-.breadcrumbs { font-size: 14px; color: var(--iapteca-text-secondary); margin-bottom: 20px; }
+.page { width: min(1240px, calc(100% - 48px)); margin-inline: auto; padding: 48px 0 80px; color: var(--iapteca-text); }
+.breadcrumbs { font-size: 14px; line-height: 19px; color: var(--iapteca-muted); margin-bottom: 12px; }
 .page h1 { margin: 0 0 32px; font-size: 32px; line-height: 44px; font-weight: 700; color: var(--iapteca-heading); }
-.overview { display: grid; grid-template-columns: 488fr 728fr; gap: 24px; align-items: stretch; }
+.overview { display: grid; grid-template-columns: minmax(0,488fr) minmax(0,728fr); gap: 24px; align-items: stretch; }
 .gallery, .purchase { min-width: 0; min-height: 456px; padding: 24px; background: white; border-radius: 20px; }
-.gallery { display: flex; flex-direction: column; border: 1px solid var(--iapteca-border); gap: 16px; }
-.photo { position: relative; min-height: 320px; flex: 1; display: grid; place-items: center; color: var(--iapteca-muted); }
+.gallery { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--iapteca-border); gap: 16px; }
+.photo { position: relative; height: 326px; flex: 0 0 326px; display: grid; place-items: center; color: var(--iapteca-muted); }
 .photo img { object-fit: contain; }
-.fullImage { position: absolute; inset: 0; }
+.fullImage { position: relative; display: block; width: 100%; height: 300px; }
 .stockZero .gallery, .stockZero .purchase { min-height: 352px; }
-.stockZero .photo { min-height: 266px; }
+.stockZero .photo { height: 266px; flex-basis: 266px; }
 .stockZeroImage { position: relative; display: block; width: min(230px, 100%); height: 240px; }
 .stockZero .gallery p { font-size: 13px; line-height: 20px; }
 .stockZero .badges { min-height: 32px; gap: 8px; }
@@ -22,31 +22,39 @@
 .stockZero .price strong { line-height: 44px; }
 .stockZero .stockZeroExplanation { color: var(--iapteca-text-secondary); font-size: 14px; line-height: 19px; }
 .stockZero .stockZeroFavorite { border-radius: 18px; box-shadow: 0 2px 7px rgb(33 61 102 / 12%); }
-.gallery p { font-size: 12px; text-align: center; color: var(--iapteca-muted); margin: 0; }
+.gallery p { font-size: 13px; line-height: 20px; text-align: center; color: var(--iapteca-muted); margin: 0; }
 .purchase { display: flex; flex-direction: column; gap: 16px; }
 .purchase p { margin: 0; font-size: 14px; line-height: 22px; }
-.badges { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-.stock { color: var(--iapteca-success-ink); }
+.badges { display: flex; min-height: 32px; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
+.stock { display: inline-flex; align-items: center; gap: 6px; color: var(--iapteca-success-ink); }
 .unavailable { color: var(--iapteca-error-ink); }
 .otc, .rx { padding: 6px 12px; border-radius: 20px; }
 .otc { color: var(--iapteca-primary); background: #ebf2ff; }
 .rx { color: var(--iapteca-warning-ink); background: var(--iapteca-warning-surface); }
-.keyFacts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; margin: 0; font-size: 14px; }
+.keyFacts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 0; font-size: 16px; line-height: 22px; }
 .keyFacts dt, .muted { color: var(--iapteca-text-secondary); font-size: 13px; }
+.keyFacts dt { line-height: 20px; }
 .keyFacts dd { margin: 8px 0 0; overflow-wrap: anywhere; }
+.manufacturer { display: flex; flex-direction: column; gap: 4px; }
+.manufacturer p { line-height: 19px; }
+.manufacturer .muted { line-height: 20px; }
+.priceBlock { padding-top: 8px; }
+.priceBlock > p { line-height: 20px; }
 .price { display: flex; align-items: center; gap: 16px; }
-.price strong { font-size: 32px; color: var(--iapteca-heading); }
+.price { min-height: 44px; margin-top: 4px; }
+.price strong { font-size: 32px; line-height: 44px; color: var(--iapteca-heading); }
 .price span { font-size: 13px; color: var(--iapteca-muted); }
-.buyRow { display: flex; gap: 12px; align-items: center; }
+.buyRow { display: flex; min-height: 60px; padding-bottom: 12px; gap: 12px; align-items: center; }
+.stockZero .buyRow { min-height: 48px; padding-bottom: 0; }
 .quantity { display: flex; align-items: center; justify-content: space-between; flex: 0 0 144px; min-height: 48px; border: 1px solid var(--iapteca-border); border-radius: 12px; }
 .quantity button { width: 40px; min-height: 44px; color: var(--iapteca-primary); cursor: pointer; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-radius: 12px; font: inherit; font-size: 16px; line-height: 22px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .primary { background: var(--iapteca-primary); color: white; flex: 1; text-align: center; }
 .primary:hover:not(:disabled) { background: var(--iapteca-primary-hover); }
 .secondary { background: #ebf2ff; color: var(--iapteca-primary); border: 1px solid var(--iapteca-border); }
-.favorite { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 1px solid var(--iapteca-border); border-radius: 12px; color: var(--iapteca-muted); cursor: pointer; }
+.favorite { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 1px solid #deebf7; border-radius: 18px; box-shadow: 0 2px 7px rgb(33 61 102 / 12%); color: var(--iapteca-muted); cursor: pointer; }
 .saved { color: var(--iapteca-primary); background: #ebf2ff; }
-.delivery { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: auto 0 0; font-size: 14px; }
+.delivery { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 8px 16px; margin: 0; font-size: 14px; line-height: 20px; }
 .delivery dd { margin: 0; color: var(--iapteca-muted); }
 .accordions { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
 .accordion { border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; }
@@ -78,7 +86,7 @@
 .fulfillmentDetails dd { margin: 0; font-size: 14px; line-height: 19px; }
 .alternatives { margin-top: 32px; scroll-margin-top: 90px; }
 .sectionHeading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 20px; }
-.sectionHeading h2 { font-size: 24px; color: var(--iapteca-heading); font-weight: 600; margin: 0 0 8px; }
+.sectionHeading h2 { font-size: 24px; line-height: 33px; color: var(--iapteca-heading); font-weight: 600; margin: 0 0 8px; }
 .sectionHeading p, .disclaimer { margin: 0; font-size: 13px; color: var(--iapteca-muted); }
 .alternativeGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .compareAlternative { width: 180px; max-width: 55%; min-height: 44px; padding: 0 16px; font-size: 16px; line-height: 22px; }
@@ -102,3 +110,67 @@
 .comparison p { font-size: 13px; color: var(--iapteca-muted); }
 .page button:disabled { opacity: .5; cursor: default; }
 .page button:focus-visible, .page a:focus-visible, .accordion summary:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .alternativeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sectionHeading { flex-wrap: wrap; }
+}
+@media (max-width: 1000px) {
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .photo { width: min(438px, 100%); align-self: center; }
+  .facts > div { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+
+.mobilePack, .mobileReceiving { display: none; }
+@media (max-width: 767px) {
+  .page { width: calc(100% - 32px); padding: 24px 0 32px; }
+  .breadcrumbs { line-height: 20px; margin-bottom: 16px; }
+  .page h1 { font-size: 28px; line-height: 36px; margin-bottom: 16px; }
+  .overview { gap: 16px; }
+  .gallery, .purchase { min-height: 0; border-radius: 16px; padding: 16px; }
+  .gallery { min-height: 286px; gap: 12px; }
+  .photo, .stockZero .photo { width: 100%; height: 200px; flex-basis: 200px; }
+  .fullImage { height: 200px; }
+  .stockZeroImage { height: 200px; width: 230px; }
+  .gallery p, .stockZero .gallery p { font-size: 14px; line-height: 20px; }
+  .purchase { display: grid; grid-template-columns: minmax(0,1fr) 48px; gap: 16px 12px; }
+  .badges { grid-column: 1 / -1; grid-row: 1; }
+  .keyFacts { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .keyFacts > div:nth-child(3), .manufacturer { display: none; }
+  .keyFacts dd { margin-top: 4px; font-size: 16px; line-height: 24px; }
+  .mobilePack { display: inline; }
+  .priceBlock { grid-column: 1 / -1; grid-row: 3; max-width: calc(100% - 156px); padding: 0; }
+  .price { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .price strong { font-size: 28px; line-height: 36px; }
+  .price span { font-size: 14px; line-height: 20px; }
+  .buyRow, .stockZero .buyRow { display: contents; }
+  .quantity { grid-column: 1 / -1; grid-row: 3; justify-self: end; align-self: center; width: 144px; }
+  .buyRow > .primary { grid-column: 1; grid-row: 4; padding: 12px 8px; }
+  .favorite { grid-column: 2; grid-row: 4; }
+  .delivery { display: none; }
+  .mobileReceiving { display: flex; grid-column: 1 / -1; grid-row: 5; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--iapteca-border); }
+  .mobileReceiving strong { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .mobileReceiving p { font-size: 14px; line-height: 20px; color: var(--iapteca-muted); }
+  .stockZero .gallery, .stockZero .purchase { min-height: 0; }
+  .stockZero .priceBlock { max-width: 100%; }
+  .stockZeroExplanation { grid-column: 1 / -1; grid-row: 4; }
+  .stockZero .buyRow > .primary, .stockZero .favorite { grid-row: 5; }
+  .accordions { margin-top: 16px; }
+  .accordion summary { min-height: 56px; padding: 16px; font-size: 20px; }
+  .accordion summary > span { font-size: 0; gap: 0; }
+  .accordion summary > span svg { width: 24px; height: 24px; }
+  .accordionBody { padding: 0 16px 16px; }
+  .facts > div { grid-template-columns: minmax(0,1fr); gap: 4px; padding-block: 8px; font-size: 14px; line-height: 20px; }
+  .alternatives { margin-top: 16px; }
+  .sectionHeading { margin-bottom: 16px; gap: 16px; }
+  .sectionHeading h2 { font-size: 20px; line-height: 28px; }
+  .sectionHeading p, .disclaimer { font-size: 14px; line-height: 20px; }
+  .sectionHeading > .secondary { width: 100%; }
+  .alternativeGrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .compareAlternative { width: 100%; max-width: 100%; }
+  .empty { padding: 24px 16px; }
+  .empty .primary { width: 100%; }
+  .comparison { padding: 16px; }
+  .comparisonHeader { flex-wrap: wrap; gap: 12px; }
+  .comparison table { min-width: 580px; }
+  .comparison th:first-child { width: 140px; }
+}

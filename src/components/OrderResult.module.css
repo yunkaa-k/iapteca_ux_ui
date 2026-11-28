@@ -50,3 +50,26 @@
 .paid .table th:nth-child(2), .paid .table td:nth-child(2) { width: 100px; }
 .paid .table th:nth-child(3), .paid .table td:nth-child(3) { width: 120px; }
 .paid .actions a { width: 235px; }
+
+@media (max-width: 767px) {
+  .page { padding: 24px 16px 32px; min-height: 0; }
+  .receipt { padding: 24px 16px; gap: 24px; }
+  .heading h1, .receipt > h1 { font-size: 28px; line-height: 36px; }
+  .table, .table tbody { display: block; }
+  .table thead { display: none; }
+  .table tr { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--iapteca-border); }
+  .table td { display: block; padding: 0; border: 0; }
+  .table td:first-child { grid-column: 1 / -1; }
+  .table td:nth-child(2), .table td:nth-child(3), .paid .table td:nth-child(2), .paid .table td:nth-child(3) { grid-column: 2; width: auto; text-align: left; font-size: 14px; line-height: 20px; }
+  .product { gap: 12px; }
+  .image, .paid .image { width: 72px; height: 64px; flex-basis: 72px; }
+  .product strong { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .details { grid-template-columns: minmax(0,1fr); gap: 24px; padding-block: 0 24px; }
+  .details section { gap: 16px; }
+  .details section + section { border-left: 0; border-top: 1px solid var(--iapteca-border); padding: 24px 0 0; }
+  .footer { flex-direction: column; align-items: stretch; padding-top: 0; }
+  .actions { flex-direction: column; gap: 12px; }
+  .actions .primary, .actions .secondary, .paid .actions a { width: 100%; }
+  .total { padding-inline: 0; }
+  .listControls { flex-wrap: wrap; padding: 8px 0; }
+}

@@ -21,6 +21,8 @@ iApteca — учебный проект интернет-аптеки на Next.
 
 Подробная инструкция, Replica Set, транзакции, остановка и backup описаны в [`docs/local-development.md`](docs/local-development.md).
 
+Мобильные макеты, объём адаптации и проверка на компьютере/телефоне описаны в [`docs/mobile-development.md`](docs/mobile-development.md).
+
 ## Проверки
 
 Вход: `/login`, регистрация: `/register`; оба сценария работают только по email. Для существующей локальной БД перед первым созданием email-аккаунтов выполните `node scripts/prepare-email-auth.mjs`. Подробности сессий и ограничений отправки писем: [docs/authentication.md](docs/authentication.md).

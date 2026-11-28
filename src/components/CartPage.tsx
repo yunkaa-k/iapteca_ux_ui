@@ -30,6 +30,7 @@ export function CartPage() {
     setRemoved(null);
   }
   return <div className={styles.page}>
+    <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span><span aria-current="page">Кошик</span></nav>
     <div className={styles.heading}><h1>Кошик ({packages})</h1>{items.length > 0 && <Link href="/catalog"><ArrowLeft size={16} aria-hidden="true" />До каталогу</Link>}</div>
     {removed && <div className={styles.undo} role="status"><span>Товар «{removed.name}» видалено з кошика.</span><button onClick={restore}>Відновити</button><button aria-label="Закрити повідомлення про видалення" onClick={() => setRemoved(null)}>×</button></div>}
     {!items.length ? <section className={styles.empty}><span className={styles.emptyIcon}><Image src="/images/home/cart-header.svg" width={32} height={32} alt="" /></span><h2>Ваш кошик порожній</h2><p>Додайте препарати з каталогу, щоб оформити замовлення.</p><Link className={styles.primary} href="/catalog">Перейти до каталогу</Link></section> : <div className={styles.layout}>

@@ -15,6 +15,8 @@ import { money } from '@/lib/product';
 import styles from './Checkout.module.css';
 import { DemoCardFields } from './DemoCardFields';
 import { demoPaymentOutcome, emptyDemoCard, validateDemoCard } from '@/lib/demo-payment';
+import { useIsMobile } from '@/lib/useIsMobile';
+import { MobilePanel } from './MobilePanel';
 
 export function CheckoutContent({ requestId, pickupUnavailablePreview = false }: { requestId?: string; pickupUnavailablePreview?: boolean }) {
   const cartItems = useCartStore(state => state.items);
@@ -39,6 +41,9 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
   const [completed, setCompleted] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [card, setCard] = useState(emptyDemoCard);
+  const isMobile = useIsMobile();
+  const [pharmacyOpen, setPharmacyOpen] = useState(false);
+  const [pharmacyDraft, setPharmacyDraft] = useState('center');
   const submitting = useRef(false);
   const centerPin = useRef<HTMLButtonElement>(null);
   const errorHeading = useRef<HTMLHeadingElement>(null);
@@ -120,6 +125,13 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
       <Input id={'checkout-' + name} name={name} value={form[name]} type={type} autoComplete={autoComplete} placeholder={placeholder} className={styles.input} disabled={pending} maxLength={name === 'address' ? 200 : name === 'email' ? 254 : 100} aria-required={name !== 'email'} aria-invalid={!!message} aria-describedby={'checkout-' + name + '-error'} onBlur={() => setTouched(prev => ({ ...prev, [name]: true }))} onChange={e => patch({ [name]: e.target.value })} />
       <span id={'checkout-' + name + '-error'} className={styles.fieldError}>{message || ''}</span></div>;
   }
+  function renderMap(picker = false) {
+    return <div className={styles.map} aria-label="Мапа аптек"><div className={styles.mapCanvas} style={{ transform: 'scale(' + zoom + ')' }}>
+      <Image src="/images/checkout/map.png" alt="" fill sizes="(max-width: 767px) 100vw, 768px" />
+      {DEMO_PHARMACIES.map(p => <button ref={!picker && p.id === 'center' ? centerPin : undefined} className={styles.pin} style={{ left: p.x / 766 * 100 + '%', top: isMobile ? p.y / 240 * 100 + '%' : p.y }} key={p.id} type="button" disabled={pending} aria-label={'Обрати ' + p.name} aria-pressed={(picker ? pharmacyDraft : form.pharmacyId) === p.id} onClick={() => picker ? setPharmacyDraft(p.id) : patch({ receiving: 'pickup', pharmacyId: p.id })}><Image src="/images/checkout/map-pin.svg" alt="" width={40} height={48} /></button>)}
+      <Image className={styles.location} src="/images/checkout/location.svg" alt="Ваше розташування у демонстрації" width={28} height={28} />
+    </div><div className={styles.zoom}><button type="button" aria-label="Збільшити мапу" disabled={zoom >= 1.5} onClick={() => setZoom(value => Math.min(1.5, value + .1))}>+</button><button type="button" aria-label="Зменшити мапу" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - .1))}>−</button></div><span className={styles.attribution}>Map data ©2026 Google</span></div>;
+  }
   if (!hydrated || (requestId && authLoading && !user)) return <div className={styles.page} role="status">Завантажуємо замовлення…</div>;
   if (completed) return <div className={styles.page} role="status">Відкриваємо підтвердження замовлення…</div>;
   if (requestId && !request) return <div className={styles.page}><h1>Заявка недоступна або вже оформлена</h1><Link href="/profile?tab=orders" className={styles.secondary}>Мої замовлення</Link></div>;
@@ -163,8 +175,8 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
             </div>
           </div> : <div className={styles.pickup}>
             <p className={styles.label}>Аптека для самовивозу *</p><p className={styles.legend}><span />Аптеки з наявністю всіх товарів із кошика</p>
-            <div className={styles.map} aria-label="Демонстраційна мапа аптек"><div className={styles.mapCanvas} style={{ transform: 'scale(' + zoom + ')' }}><Image src="/images/checkout/map.png" alt="" fill sizes="768px" />{DEMO_PHARMACIES.map(p => <button ref={p.id === 'center' ? centerPin : undefined} className={styles.pin} style={{ left: p.x / 766 * 100 + '%', top: p.y }} key={p.id} type="button" disabled={pending} aria-label={'Обрати ' + p.name} aria-pressed={form.pharmacyId === p.id} onClick={() => patch({ receiving: 'pickup', pharmacyId: p.id })}><Image src="/images/checkout/map-pin.svg" alt="" width={40} height={48} /></button>)}<Image className={styles.location} src="/images/checkout/location.svg" alt="Ваше розташування у демонстрації" width={28} height={28} /></div><div className={styles.zoom}><button type="button" aria-label="Збільшити мапу" disabled={zoom >= 1.5} onClick={() => setZoom(value => Math.min(1.5, value + .1))}>+</button><button type="button" aria-label="Зменшити мапу" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - .1))}>−</button></div><span className={styles.attribution}>Map data ©2026 Google</span></div>
-            <p className={styles.pharmacy}>{pharmacy ? pharmacy.name + (pharmacy.address ? ', ' + pharmacy.address : '') : 'Аптеку ще не обрано'}</p>{(!pharmacy || requiresPrescription) && <button id="checkout-pharmacyId" type="button" className={styles.secondary + (submitted && errors.pharmacyId ? ' ' + styles.invalid : '')} onClick={() => { patch({ receiving: 'pickup' }); centerPin.current?.focus(); }}>Обрати аптеку на мапі</button>}{submitted && errors.pharmacyId && <p className={styles.fieldError}>{errors.pharmacyId}</p>}
+            {renderMap()}
+            <p className={styles.pharmacy}>{pharmacy ? pharmacy.name + (pharmacy.address ? ', ' + pharmacy.address : '') : 'Аптеку ще не обрано'}</p>{(!pharmacy || requiresPrescription) && <button id="checkout-pharmacyId" type="button" className={styles.secondary + (submitted && errors.pharmacyId ? ' ' + styles.invalid : '')} onClick={() => { patch({ receiving: 'pickup' }); if (isMobile) { setPharmacyDraft(form.pharmacyId || 'center'); setPharmacyOpen(true); } else centerPin.current?.focus(); }}>Обрати аптеку на мапі</button>}{submitted && errors.pharmacyId && <p className={styles.fieldError}>{errors.pharmacyId}</p>}
           </div>}
           {submitted && errors.receiving && <p className={styles.fieldError}>{errors.receiving}</p>}
         </fieldset>
@@ -173,5 +185,13 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
       </div>
       <aside className={styles.summary} aria-label="Ваше замовлення"><h2>Ваше замовлення</h2><dl>{items.map(item => <div key={item._id}><dt>{item.name} × {item.quantity}</dt><dd>{money(item.price * item.quantity)}</dd></div>)}<div className={styles.divider}><dt>Товари</dt><dd>{money(subtotal)}</dd></div><div><dt>Отримання</dt><dd>{pickupUnavailable ? 'Недоступно' : deliveryFee ? money(deliveryFee) : 'Безкоштовно'}</dd></div></dl><div className={styles.total}><span>До сплати</span><strong>{money(subtotal + deliveryFee)}</strong></div><button className={styles.primary} type="submit" disabled={pending || !started || pickupUnavailable}>{pending ? 'Оформлюємо замовлення…' : 'Підтвердити замовлення'}</button><p>{pickupUnavailable ? 'Оберіть доставку або поверніться до кошика, щоб змінити товари.' : 'Перевірте контактні дані та місце отримання перед підтвердженням.'}</p></aside>
     </form>
+    <MobilePanel open={pharmacyOpen && isMobile} onOpenChange={setPharmacyOpen} title="Аптека для самовивозу" closeAtEnd>
+      <div className={styles.pharmacyPicker}>
+        <p className={styles.pickerHelp}>Аптеки з наявністю всіх товарів із кошика</p>
+        {renderMap(true)}
+        {DEMO_PHARMACIES.filter(p => p.id === pharmacyDraft).map(p => <div className={styles.selectedPharmacy} key={p.id}><h3>{p.name}</h3><p>{p.address}</p><small>Усі товари в наявності</small></div>)}
+        <button type="button" className={styles.primary} disabled={pending} onClick={() => { patch({ receiving: 'pickup', pharmacyId: pharmacyDraft }); setPharmacyOpen(false); }}>Обрати цю аптеку</button>
+      </div>
+    </MobilePanel>
   </div>;
 }

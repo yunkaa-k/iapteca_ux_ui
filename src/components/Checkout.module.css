@@ -78,3 +78,42 @@
 .recoveryActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .recoveryActions > button { width: min(240px, 100%); }
 .page button:focus-visible, .page a:focus-visible, .page input:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .pharmacyPicker { display: flex; flex-direction: column; gap: 24px; }
+  .pharmacyPicker p { margin: 0; }
+  .pickerHelp, .selectedPharmacy small { color: var(--iapteca-success-ink); font-size: 14px; line-height: 20px; }
+  .pharmacyPicker .map { height: 280px; margin: 0; }
+  .selectedPharmacy { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: var(--secondary); }
+  .selectedPharmacy h3 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+  .pharmacyPicker > button { width: 100%; }
+  .page { width: calc(100% - 32px); padding: 24px 0 32px; min-height: 0; }
+  .heading { flex-direction: column-reverse; align-items: stretch; gap: 24px; }
+  .heading h1, .page > h1 { font-size: 28px; line-height: 36px; }
+  .heading a { min-height: 44px; padding: 10px 0; }
+  .progress { gap: 8px; padding: 12px 8px; align-items: flex-start; }
+  .progress li { flex-direction: column; text-align: center; height: auto; font-size: 12px; line-height: 18px; min-width: 0; }
+  .progress span { flex-shrink: 0; }
+  .layout { gap: 24px; }
+  .sections { gap: 24px; }
+  .card, .summary { padding: 16px; }
+  .twoColumns, .addressColumns { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .input { font-size: 16px; }
+  .choice { min-height: 80px; }
+  .map { height: 220px; }
+  .pickup .secondary { width: 100%; }
+  .summary { gap: 16px; }
+  .summary dl { margin: 0; }
+  .summary dl > div { min-height: 24px; }
+  .summary dt { overflow-wrap: anywhere; }
+  .summary p { margin: 0; font-size: 12px; line-height: 16px; }
+  .total { margin: 0; }
+  .noPharmacy { padding: 16px; }
+  .noPharmacy > div > * { width: 100%; }
+  .errorCard { padding: 24px 16px; }
+  .recoveryActions { flex-direction: column; }
+  .recoveryActions > button { width: 100%; }
+}

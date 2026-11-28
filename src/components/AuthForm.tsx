@@ -2,8 +2,8 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/lib/store/authStore';
 import { normalizeEmail, validateEmailAuth, type AuthFieldErrors } from '@/lib/authValidation';
@@ -74,6 +74,7 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
         </div>
         <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
           {error && <p className={styles.banner} role="alert">{error}</p>}
+          <div className={styles.fields}>
           <div className={styles.field}>
             <label htmlFor="auth-identifier">Електронна пошта</label>
             <Input ref={identifierRef} id="auth-identifier" name="email" type="email" autoComplete="username" className={styles.input} placeholder="name@example.com" value={identifier} disabled={pending} required aria-invalid={!!fields.email} aria-describedby={fields.email ? 'identifier-error' : undefined} onChange={(event) => { setIdentifier(event.target.value); setFields((current) => ({ ...current, email: undefined })); setError(''); }} />
@@ -84,10 +85,11 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
             <div className={styles.passwordField}>
               <Input ref={passwordRef} id="auth-password" name="password" type={passwordVisible ? 'text' : 'password'} autoComplete={registration ? 'new-password' : 'current-password'} className={`${styles.input} ${styles.passwordInput}`} placeholder={registration ? 'Придумайте пароль' : 'Введіть пароль'} value={password} disabled={pending} required aria-invalid={!!fields.password} aria-describedby={fields.password ? 'password-error' : registration ? 'password-help' : undefined} onChange={(event) => { setPassword(event.target.value); setFields((current) => ({ ...current, password: undefined })); setError(''); }} />
               <button className={styles.passwordToggle} type="button" aria-label={passwordVisible ? 'Приховати пароль' : 'Показати пароль'} aria-controls="auth-password" aria-pressed={passwordVisible} disabled={pending} onClick={() => setPasswordVisible((visible) => !visible)}>
-                {passwordVisible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                <Image src={passwordVisible ? '/images/auth/eye-off.svg' : '/images/auth/eye.svg'} alt="" width={24} height={24} />
               </button>
             </div>
             {fields.password ? <p className={styles.error} id="password-error">{fields.password}</p> : registration && <p className={styles.help} id="password-help">Мінімум 8 символів</p>}
+          </div>
           </div>
           {registration ? (
             <div>

@@ -87,3 +87,28 @@
 .demoCaption { margin: 0; color: var(--iapteca-muted); font-size: 13px; line-height: 20px; }
 .dialogActions button:disabled { opacity: .6; cursor: wait; }
 .orderCard:focus-visible, .primary:focus-visible, .secondary:focus-visible, .cancel:focus-visible, .confirm:focus-visible, .back:focus-visible, .textLink:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  .panel, .orderCard { padding: 16px; gap: 16px; }
+  .heading, .orderCard .heading { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  .heading > div { min-width: 0; }
+  .orderCard h2, .orderCard h3 { overflow-wrap: anywhere; }
+  .badge { align-self: flex-start; }
+  .cardSummary { flex-wrap: wrap; gap: 12px; }
+  .thumbnails { width: 100%; }
+  .thumbnails > div { width: 64px; height: 48px; }
+  .cardText { flex-basis: 100%; }
+  .cardSummary > strong { margin-left: 0; }
+  .cardActions { flex-direction: column; align-items: flex-start; }
+  .cardActions > * { min-height: 44px; }
+  .product { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 12px; }
+  .productImage { width: 72px; height: 64px; }
+  .productText { grid-column: 2; }
+  .quantity, .price { grid-column: 2; width: auto; text-align: left; }
+  .receivingDetails, .contactRow { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .orderIdentity { flex-wrap: wrap; }
+  .dialog { padding: 24px 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .dialogActions { flex-direction: column; }
+  .dialogActions > button { width: 100%; }
+  .panel .primary, .panel .secondary { width: 100%; }
+}

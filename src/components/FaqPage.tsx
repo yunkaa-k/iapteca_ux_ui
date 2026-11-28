@@ -28,8 +28,10 @@ function FaqItem({ question, answer, initiallyOpen }: { question: string; answer
 
 export function FaqPage() {
   return <div className={styles.page}>
-    <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span><span aria-current="page">Часті запитання</span></nav>
-    <header className={styles.heading}><h1>Часті запитання</h1><p>Відповіді на запитання про замовлення, рецепти, отримання та оплату.</p></header>
+    <header className={styles.heading}>
+      <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span><span aria-current="page">Часті запитання</span></nav>
+      <h1>Часті запитання</h1><p>Відповіді на запитання про замовлення, рецепти, отримання та оплату.</p>
+    </header>
     <div className={styles.questions}>{questions.map((item, index) => <FaqItem key={item.question} {...item} initiallyOpen={index === 0} />)}</div>
   </div>;
 }
