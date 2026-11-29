@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchHistoryStore } from '@/lib/store/searchHistoryStore';
 import { useHydrated } from '@/lib/useHydrated';
-import { popularQueries, suggestedQueries, symptomCategories, type SearchSuggestions } from '@/lib/searchSuggestions';
+import { mobileSuggestedQueries, popularQueries, suggestedQueries, symptomCategories, type SearchSuggestions } from '@/lib/searchSuggestions';
 import { useCartStore } from '@/lib/store/cartStore';
 import { notifyCartAdded } from './ProductFeedback';
 import styles from './CatalogSearch.module.css';
@@ -22,7 +21,7 @@ function PopularQueries({ heading, onChoose }: { heading: string; onChoose: (ter
   return <section className={styles.section}><h2>{heading}</h2><div className={styles.chips}>{popularQueries.map((term) => <SearchChoice key={term} className={styles.chip} onClick={() => onChoose(term)}>{term}</SearchChoice>)}</div></section>;
 }
 
-export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, onBrowseCatalog }: { initialValue: string; disabled: boolean; onSearch: (query: string) => void; onCategory: (category: string) => void; onBrowseCatalog: () => void }) {
+export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, onBrowseCatalog }: { initialValue: string; disabled: boolean; onSearch: (query: string, form?: string) => void; onCategory: (category: string) => void; onBrowseCatalog: () => void }) {
   const isMobile = useIsMobile();
   const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
@@ -87,11 +86,12 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
       suppressFocusOpen.current = false;
     }
   }
-  function chooseSearch(next: string) {
+  function chooseSearch(next: string, form?: string) {
     setValue(next);
     remember(next);
     close();
-    onSearch(next.trim());
+    if (form) onSearch(next.trim(), form);
+    else onSearch(next.trim());
   }
   function keys(event: KeyboardEvent<HTMLElement>, fromInput = false) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true); return; }
@@ -107,7 +107,7 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
   }
 
   const data = current?.data;
-  const queries = data ? suggestedQueries(query, data.products, data.ingredients) : [];
+  const queries = data ? isMobile ? mobileSuggestedQueries(query, data.products, data.ingredients) : suggestedQueries(query, data.products, data.ingredients).map(label => ({ label, query: label, form: undefined })) : [];
   const ingredient = data?.ingredients.find(term => !/[,;+]/.test(term)) || data?.ingredients[0];
   const allResultsQuery = ingredient?.toLocaleLowerCase('uk-UA').startsWith(query.toLocaleLowerCase('uk-UA')) ? ingredient.toLocaleLowerCase('uk-UA') : query;
 
@@ -121,11 +121,11 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(); }}>
-      {isMobile && open && <button type="button" className={styles.mobileBack} onClick={() => close(true)}><ArrowLeft size={20} aria-hidden="true" />Назад</button>}
+      {isMobile && open && <button type="button" className={styles.mobileBack} aria-label="Назад" onClick={() => close(true)}><Image src="/images/catalog/mobile-search-back.svg" width={24} height={24} alt="" /></button>}
       <form className={styles.search} role="search" onSubmit={(event) => { event.preventDefault(); chooseSearch(value); }}>
-        <Image src="/images/home/search.svg" alt="" width={20} height={20} />
+        <Image src={isMobile ? '/images/catalog/mobile-search.svg' : '/images/home/search.svg'} alt="" width={isMobile ? 24 : 20} height={isMobile ? 24 : 20} />
         <label className="sr-only" htmlFor="catalog-search">Назва або діюча речовина</label>
-        <input ref={input} id="catalog-search" name="search" type="search" role="combobox" aria-haspopup="dialog" aria-expanded={open && !disabled} aria-controls={open && !disabled ? 'catalog-suggestions' : undefined} autoComplete="off" placeholder="Шукайте препарати за назвою або діючою речовиною" value={value} maxLength={150} disabled={disabled} onChange={(event) => { setValue(event.target.value); setOpen(true); }} onFocus={() => { if (!suppressFocusOpen.current) setOpen(true); }} onClick={() => setOpen(true)} onKeyDown={(event) => keys(event, true)} />
+        <input ref={input} id="catalog-search" name="search" type="search" role="combobox" aria-haspopup="dialog" aria-expanded={open && !disabled} aria-controls={open && !disabled ? 'catalog-suggestions' : undefined} autoComplete="off" placeholder={isMobile ? open ? 'Назва препарату' : 'Назва або діюча речовина' : 'Шукайте препарати за назвою або діючою речовиною'} value={value} maxLength={150} disabled={disabled} onChange={(event) => { setValue(event.target.value); setOpen(true); }} onFocus={() => { if (!suppressFocusOpen.current) setOpen(true); }} onClick={() => setOpen(true)} onKeyDown={(event) => keys(event, true)} />
         {value && <button type="button" className={styles.clearQuery} aria-label="Очистити пошуковий запит" disabled={disabled} onClick={() => { setValue(''); setOpen(true); input.current?.focus(); }}>×</button>}
         <button className={styles.submit} type="submit" disabled={disabled}>Знайти</button>
       </form>
@@ -145,14 +145,14 @@ export function CatalogSearch({ initialValue, disabled, onSearch, onCategory, on
         ) : data?.products.length ? (
           <div className={styles.columns}>
             <div className={styles.queries}>
-              <section className={styles.section}><h2>ЗАПИТИ</h2><div className={styles.queryList}>{queries.map((term, index) => <SearchChoice key={term} className={`${styles.queryChoice} ${index === 0 ? styles.queryPrimary : ''}`} onClick={() => chooseSearch(term)}><Image src={index === 0 ? '/images/catalog/query-search.svg' : '/images/catalog/query-search-muted.svg'} alt="" width={16} height={16} /><span>{term}</span></SearchChoice>)}</div></section>
+              <section className={styles.section}><h2>ЗАПИТИ</h2><div className={styles.queryList}>{queries.map((term, index) => <SearchChoice key={term.label} className={`${styles.queryChoice} ${index === 0 ? styles.queryPrimary : ''}`} onClick={() => chooseSearch(term.query, term.form)}><Image src={isMobile ? '/images/catalog/mobile-search.svg' : index === 0 ? '/images/catalog/query-search.svg' : '/images/catalog/query-search-muted.svg'} alt="" width={isMobile ? 24 : 16} height={isMobile ? 24 : 16} /><span>{term.label}</span>{isMobile && <Image src="/images/catalog/mobile-query-chevron.svg" width={20} height={20} alt="" />}</SearchChoice>)}</div></section>
               {ingredient && <section className={styles.section}><h2>ДІЮЧА РЕЧОВИНА</h2><div className={styles.ingredientList}>{[
                 { title: ingredient, hint: 'Усі препарати з цією діючою речовиною' },
                 { title: ingredient.toLocaleLowerCase('uk-UA') === 'парацетамол' ? 'Препарати з парацетамолом' : `Препарати: ${ingredient}`, hint: 'Порівняйте склад та дозування' },
-              ].map(item => <SearchChoice key={item.title} className={styles.ingredientChoice} onClick={() => chooseSearch(ingredient)}><Image src="/images/catalog/ingredient-link.svg" alt="" width={20} height={20} /><span><strong>{item.title}</strong><small>{item.hint}</small></span></SearchChoice>)}</div></section>}
+              ].slice(0, isMobile ? 1 : 2).map(item => <SearchChoice key={item.title} className={styles.ingredientChoice} onClick={() => chooseSearch(ingredient)}><Image src="/images/catalog/ingredient-link.svg" alt="" width={20} height={20} /><span><strong>{item.title}</strong><small>{item.hint}</small></span></SearchChoice>)}</div></section>}
             </div>
             <section className={styles.productSection}><h2>ТОВАРИ</h2>
-              {data.products.map((product) => {
+              {(isMobile ? data.products.slice(0, 2) : data.products).map((product) => {
                 const canAdd = product.stock > (hydrated ? cartItems.find(item => item._id === product._id)?.quantity || 0 : 0);
                 return <div className={styles.product} key={product._id}><Link data-search-choice className={styles.productLink} href={`/product/${product._id}`} onClick={() => { remember(query); close(); }}>
                   <span className={styles.productImage}>{product.image ? <Image src={product.image} alt="" fill sizes="72px" /> : <Image src="/images/home/search.svg" alt="" width={20} height={20} />}</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Select as SelectPrimitive } from 'radix-ui';
@@ -10,7 +10,7 @@ import { SlidersHorizontal, ChevronDown, ArrowDownUp, Check } from 'lucide-react
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { catalogAgeLabel, catalogAgeOptions, catalogCategoryOrder, catalogDosages, catalogQuery, catalogResultCount, catalogSelects, dosageForms, type CatalogFacets } from '@/lib/catalog';
+import { catalogAgeLabel, catalogAgeOptions, catalogCategoryOrder, catalogDosages, catalogProductCount, catalogQuery, catalogResultCount, catalogSelects, dosageForms, type CatalogFacets } from '@/lib/catalog';
 import type { Category } from '@/lib/types';
 import styles from './Catalog.module.css';
 import { CatalogSearch } from './CatalogSearch';
@@ -83,6 +83,13 @@ function PriceFilter({ min, max, bound, disabled, apply }: { min: number; max: n
   );
 }
 
+function countQuery(value: string) {
+  const params = new URLSearchParams(value);
+  for (const key of ['sort', 'page', 'limit', '_revision']) params.delete(key);
+  params.sort();
+  return params.toString();
+}
+
 export function SearchAndFilters({ facets, categories, total, children, queryString }: { facets: CatalogFacets; categories: Category[]; total: number; children: ReactNode; queryString?: string }) {
   const router = useRouter();
   const browserParams = useSearchParams();
@@ -90,6 +97,8 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [filterDraft, setFilterDraft] = useState<string | null>(null);
+  const appliedParams = queryString ?? browserParams.toString();
+  const [preview, setPreview] = useState<{ key: string; total?: number; failed?: boolean } | null>(null);
   // Filters and rendered server results must describe the same completed request.
   const params = new URLSearchParams(isMobile && filterOpen && filterDraft !== null ? filterDraft : queryString ?? browserParams.toString());
   const [pending, startTransition] = useTransition();
@@ -100,6 +109,29 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
   const query = catalogQuery(new URLSearchParams(params.toString()));
   const min = query.minPrice ?? 0;
   const max = query.maxPrice ?? facets.maxPrice;
+  const appliedCountQuery = countQuery(appliedParams);
+  const draftCountQuery = countQuery(params.toString());
+  const previewTotal = draftCountQuery === appliedCountQuery ? total : preview?.key === draftCountQuery ? preview.total : undefined;
+  const previewFailed = draftCountQuery !== appliedCountQuery && preview?.key === draftCountQuery && preview.failed;
+  const counting = previewTotal === undefined && !previewFailed;
+
+  useEffect(() => {
+    if (!isMobile || !filterOpen || draftCountQuery === appliedCountQuery) return;
+    const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/catalog/count?${draftCountQuery}`, { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('CountUnavailable');
+        const data = await response.json() as { total: number };
+        if (!Number.isSafeInteger(data.total) || data.total < 0) throw new Error('InvalidCount');
+        if (active) setPreview({ key: draftCountQuery, total: data.total });
+      } catch {
+        if (active && !controller.signal.aborted) setPreview({ key: draftCountQuery, failed: true });
+      }
+    }, 200);
+    return () => { active = false; clearTimeout(timer); controller.abort(); };
+  }, [isMobile, filterOpen, draftCountQuery, appliedCountQuery]);
   const orderedCategories = [...categories].sort((a, b) => {
     const order = (name: string) => { const index = catalogCategoryOrder.findIndex(value => value === name); return index < 0 ? catalogCategoryOrder.length : index; };
     return order(a.name) - order(b.name) || a.name.localeCompare(b.name, 'uk');
@@ -150,7 +182,7 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
   const filterContent = <>
           <div className={styles.filterHeading}><h2>Фільтри</h2><button className={styles.textButton} type="button" disabled={pending || !chips.length} onClick={resetFilters}>Скинути фільтри</button></div>
           <div className={styles.group}><label htmlFor="catalog-category">Категорія</label><CatalogSelect id="catalog-category" label="Категорія" value={params.get('category') || ''} placeholder="Усі категорії" options={orderedCategories.map((category) => ({ value: category.name, label: category.name }))} onChange={(value) => navigate({ category: value })} disabled={pending} /></div>
-          <fieldset className={styles.group}><legend>Лікарська форма</legend>{dosageForms.map((form) => checkRow('form', form.value, `${form.label} (${facets.forms[form.value] || 0})`))}</fieldset>
+          <fieldset className={styles.group}><legend>Лікарська форма</legend>{dosageForms.map((form) => checkRow('form', form.value, isMobile ? form.label : `${form.label} (${facets.forms[form.value] || 0})`))}</fieldset>
           <fieldset className={styles.group}><legend>Наявність</legend>{checkRow('inStock', 'true', 'Лише в наявності')}</fieldset>
           <div className={styles.group}><h3>Ціна, грн</h3><PriceFilter key={`${min}:${max}`} min={Math.max(0, min)} max={max} bound={facets.maxPrice} disabled={pending} apply={(low, high) => navigate({ minPrice: low > 0 ? String(low) : null, maxPrice: high < facets.maxPrice || params.has('maxPrice') ? String(high) : null })} /></div>
           <details className={styles.advanced} open={advancedOpen} onToggle={event => setAdvancedOpen(event.currentTarget.open)}>
@@ -168,17 +200,19 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
   const sortLabel = sortOptions.find(option => option.value === params.get('sort'))?.label || 'Спочатку дешевші';
   return (
     <div className={styles.page}>
-      <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span><span aria-current="page">Каталог</span></nav>
-      <header className={styles.heading}><h1>Каталог товарів</h1><p>Знаходьте препарати та уточнюйте результати за допомогою фільтрів</p></header>
+      <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span>{isMobile && search ? <><Link href="/catalog">Каталог</Link><span aria-hidden="true">/</span><span aria-current="page">Пошук</span></> : <span aria-current="page">Каталог</span>}</nav>
+      <header className={styles.heading}><h1>{isMobile && search ? 'Результати пошуку' : 'Каталог товарів'}</h1>{!(isMobile && search) && <p>Знаходьте препарати та уточнюйте результати за допомогою фільтрів</p>}</header>
       <div className={styles.searchRow}>
-        <CatalogSearch key={search} initialValue={search} disabled={pending} onSearch={(value) => navigate({ search: value || null })} onCategory={(category) => navigate({ category, search: null })} onBrowseCatalog={() => pushCatalog(new URLSearchParams())} />
+        <CatalogSearch key={search} initialValue={search} disabled={pending} onSearch={(value, form) => navigate({ search: value || null, ...(form ? { form } : {}) })} onCategory={(category) => navigate({ category, search: null })} onBrowseCatalog={() => pushCatalog(new URLSearchParams())} />
       </div>
+      {isMobile && search && <p className={styles.searchSummary} role="status">{pending ? 'Оновлюємо результати…' : `За запитом «${search}» знайдено ${catalogProductCount(total)}`}</p>}
       <div className={styles.mobileToolbar}>
-        <button type="button" onClick={() => openFilters(true)} aria-haspopup="dialog">Фільтри<SlidersHorizontal size={16} aria-hidden="true" /></button>
+        <button type="button" onClick={() => openFilters(true)} aria-haspopup="dialog">Фільтри{chips.length > 0 ? ` · ${chips.length}` : ''}<SlidersHorizontal size={16} aria-hidden="true" /></button>
         <button type="button" onClick={() => setSortOpen(true)} aria-haspopup="dialog">{sortLabel}<ArrowDownUp size={16} aria-hidden="true" /></button>
       </div>
-      <MobilePanel title="Фільтри" open={filterOpen && isMobile} onOpenChange={openFilters} action={<button type="button" onClick={resetFilters}>Скинути</button>} footer={<button type="button" className={styles.mobileApply} disabled={pending} onClick={() => { const next = new URLSearchParams(params); openFilters(false); pushCatalog(next); }}>Показати товари</button>}>
+      <MobilePanel title="Фільтри" open={filterOpen && isMobile} onOpenChange={openFilters} action={<button type="button" onClick={resetFilters}>Скинути</button>} footer={<button type="button" className={styles.mobileApply} disabled={pending || counting} onClick={() => { const next = new URLSearchParams(params); openFilters(false); pushCatalog(next); }}>{counting ? 'Підраховуємо…' : previewTotal === undefined ? 'Показати товари' : `Показати ${catalogProductCount(previewTotal)}`}</button>}>
         <div className={styles.filterFields}>{filterContent}</div>
+        {previewFailed && <p className={styles.error} role="alert">Не вдалося підрахувати товари. Можна застосувати фільтри без попереднього підрахунку.</p>}
       </MobilePanel>
       <MobilePanel title="Сортування" sheet open={sortOpen && isMobile} onOpenChange={setSortOpen}>
         <div role="radiogroup" aria-label="Сортування товарів">{sortOptions.map(option => <button type="button" className={styles.mobileOption} role="radio" aria-checked={(params.get('sort') || 'price_asc') === option.value} key={option.value} onClick={() => { navigate({ sort: option.value }); setSortOpen(false); }}>{option.label}{(params.get('sort') || 'price_asc') === option.value && <Check size={20} aria-hidden="true" />}</button>)}</div>
@@ -187,7 +221,7 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
         {!isMobile && <aside className={styles.sidebar} aria-label="Фільтри каталогу">{filterContent}</aside>}
 
         <div className={styles.main} aria-busy={pending}>
-          <div className={styles.resultsHeading}><div><h2>{search ? 'Результати пошуку' : chips.length ? 'Результати фільтрації' : 'Усі товари'}</h2><p role="status">{pending ? 'Оновлюємо результати…' : catalogResultCount(total)}</p></div><div className={styles.sort}><CatalogSort value={params.get('sort') || 'price_asc'} onChange={(value) => navigate({ sort: value })} disabled={pending} /></div></div>
+          {!(isMobile && search) && <div className={styles.resultsHeading}><div><h2>{isMobile && query.filter.category ? String(query.filter.category) : search ? 'Результати пошуку' : chips.length ? 'Результати фільтрації' : 'Усі товари'}</h2><p role="status">{pending ? 'Оновлюємо результати…' : isMobile && query.filter.category ? catalogProductCount(total) : catalogResultCount(total)}</p></div><div className={styles.sort}><CatalogSort value={params.get('sort') || 'price_asc'} onChange={(value) => navigate({ sort: value })} disabled={pending} /></div></div>}
           {chips.length > 0 && <div className={styles.chips} aria-label="Застосовані фільтри">{chips.map(([key, value]) => {
             const display = key === 'form' ? dosageForms.find((form) => form.value === value)?.label || value : key === 'prescription' ? value === 'required' ? 'Рецептурні' : 'Без рецепта' : key === 'ageGroup' ? catalogAgeLabel(value) || value : value;
             const label = key === 'inStock' || key === 'onSale' ? chipLabels[key] : `${chipLabels[key]}: ${display}${key.endsWith('Price') ? ' грн' : ''}`;

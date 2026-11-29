@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { UserModel, UserSessionModel } from '@/lib/db';
 
 export async function POST(req: Request) {
   try {
-    if (req.headers.get('origin') && req.headers.get('origin') !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+    if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
     const user = await getAuthUser();
     if (!user) return NextResponse.json({ error: 'Увійдіть до акаунта.' }, { status: 401 });
     const body = await req.json();

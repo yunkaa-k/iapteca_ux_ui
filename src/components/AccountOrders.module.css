@@ -88,6 +88,7 @@
 .dialogActions button:disabled { opacity: .6; cursor: wait; }
 .orderCard:focus-visible, .primary:focus-visible, .secondary:focus-visible, .cancel:focus-visible, .confirm:focus-visible, .back:focus-visible, .textLink:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
 
+.mobileAction, .mobileRequestCancel { display: none; }
 @media (max-width: 767px) {
   .panel, .orderCard { padding: 16px; gap: 16px; }
   .heading, .orderCard .heading { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
@@ -111,4 +112,23 @@
   .dialogActions { flex-direction: column; }
   .dialogActions > button { width: 100%; }
   .panel .primary, .panel .secondary { width: 100%; }
+  .orderCard { gap: 12px; }
+  .orderCard .heading { flex-direction: column; gap: 4px; }
+  .orderCard .heading > div { gap: 4px; }
+  .orderCard h2, .orderCard h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .orderCard .heading p { font-size: 14px; line-height: 20px; }
+  .orderCard .badge { font-size: 12px; line-height: 16px; padding: 4px 8px; white-space: normal; }
+  .orderCard .cardSummary { flex-direction: column; align-items: stretch; gap: 12px; }
+  .orderCard .thumbnails { min-height: 69px; padding-bottom: 12px; border-bottom: 1px solid var(--iapteca-border); }
+  .orderCard .thumbnails > div { width: 72px; height: 56px; }
+  .orderCard .cardText { flex-basis: auto; gap: 4px; }
+  .orderCard .cardText strong { line-height: 24px; }
+  .orderCard .cardText p { line-height: 20px; }
+  .orderCard .cardActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: stretch; }
+  .cardActions .textLink, .cardActions .cancelLink { justify-content: center; min-height: 56px; padding: 12px; border-radius: 10px; font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; }
+  .cardActions .textLink { background: var(--secondary); }
+  .cardActions .cancelLink { border: 1px solid var(--iapteca-border); background: white; }
+  .cardActions .textLink > img, .cardActions .desktopAction { display: none; }
+  .mobileAction { display: inline; }
+  .mobileRequestCancel { display: inline-flex; }
 }

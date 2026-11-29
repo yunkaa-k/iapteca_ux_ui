@@ -54,15 +54,15 @@ export function ProductCard({ medication: m, variant = 'default', imageOverride,
     return (
       <article className={`${styles.featuredCard} ${alternative ? styles.alternativeCard : ''}`}>
         <Link className={styles.featuredImageLink} href={productHref(m)} aria-label={`Переглянути ${m.kind === 'bundle' ? 'аптечку' : 'препарат'}: ${m.name}${m.requiresPrescription === true ? '. Потрібен рецепт' : ''}`}>
-          <span className={!alternative && m.requiresPrescription === true ? styles.prescriptionMedia : undefined}>
+          <span className={`${styles.media} ${!alternative && m.requiresPrescription === true ? styles.prescriptionMedia : ''}`}>
             {!alternative && m.requiresPrescription === true && <span className={styles.prescriptionBadge}><span aria-hidden="true" />Потрібен рецепт</span>}
             <span className={styles.featuredImage}>
-              {image ? <Image src={image} alt="" fill sizes="(min-width: 1280px) 255px, 22vw" /> : null}
+              {image ? <Image src={image} alt="" fill sizes="(max-width: 767px) 173px, (min-width: 1280px) 255px, 22vw" /> : null}
             </span>
           </span>
         </Link>
 
-        {!alternative && favoriteButton}
+        {favoriteButton}
 
         <div className={styles.featuredDetails}>
         <Link className={styles.featuredTitle} href={productHref(m)} title={m.name}>{m.name}</Link>

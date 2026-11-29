@@ -1,5 +1,6 @@
 .page { width: min(1240px, calc(100% - 48px)); min-height: 1050px; margin-inline: auto; padding-block: 48px 80px; }
 .mobileToolbar { display: none; }
+.searchSummary { margin: 0 0 16px; font-size: 16px; line-height: 24px; color: var(--iapteca-muted); }
 .mobileOption { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; color: var(--iapteca-text); font-size: 16px; line-height: 24px; text-align: left; cursor: pointer; }
 .mobileOption svg { flex-shrink: 0; }
 .mobileOption:hover { background: var(--secondary); }
@@ -98,7 +99,7 @@
   .heading h1 { font-size: 28px; line-height: 36px; margin-bottom: 16px; }
   .heading p { line-height: 24px; }
   .searchRow { margin-bottom: 16px; }
-  .mobileToolbar { display: grid; grid-template-columns: minmax(0,147fr) minmax(0,195fr); gap: 16px; margin-bottom: 32px; }
+  .mobileToolbar { display: grid; grid-template-columns: minmax(0,147fr) minmax(0,195fr); gap: 16px; margin-bottom: 16px; }
   .mobileToolbar button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 8px; border: 1px solid var(--iapteca-border); border-radius: 12px; background: var(--secondary); color: var(--iapteca-primary); font-size: 14px; line-height: 20px; cursor: pointer; }
   .layout { grid-template-columns: minmax(0,1fr); }
   .sidebar, .sort { display: none; }

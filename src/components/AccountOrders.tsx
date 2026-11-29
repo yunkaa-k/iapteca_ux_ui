@@ -31,9 +31,8 @@ const descriptions = {
 const total = (items: CartItem[]) => items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
 export function AccountOrders({ ownerId, orders, requestId, orderId }: { ownerId: string; orders: AccountOrder[]; requestId?: string; orderId?: string }) {
-  const { requests, settle, cancel } = usePrescriptionRequestStore();
+  const { requests, settle } = usePrescriptionRequestStore();
   const hydrated = useHydrated();
-  const router = useRouter();
   const mine = requests.filter(r => r.ownerId === ownerId);
   const pending = mine.some(r => r.state === 'active' && Object.values(r.entries).some(e => e.status === 'reviewing'));
   useEffect(() => {
@@ -64,10 +63,7 @@ export function AccountOrders({ ownerId, orders, requestId, orderId }: { ownerId
         <p>{status === 'approved' ? 'Підтвердження стосується рецептурного препарату в цій заявці.' : status === 'needs-new-photo' ? 'Нове фото замінить попередній файл. Після завантаження надішліть його на перевірку.' : 'Після перевірки результат з’явиться в «Мої замовлення».'}</p>
         {request.state === 'active' && <Link className={status === 'reviewing' ? styles.secondary : styles.primary} href={status === 'approved' ? `/checkout?request=${request.id}` : status === 'needs-new-photo' ? `/cart/prescription?request=${request.id}&from=details` : '/catalog'}>{status === 'approved' ? 'Продовжити оформлення' : status === 'needs-new-photo' ? 'Замінити фото' : 'Перейти до каталогу'}</Link>}
       </section>
-      {request.state === 'active' && <Dialog><DialogTrigger asChild><button className={styles.cancel}>Скасувати заявку</button></DialogTrigger><DialogPortal><DialogOverlay className={styles.overlay} /><DialogPrimitive.Content className={styles.dialog}>
-        <DialogTitle className={styles.dialogTitle}>Скасувати заявку?</DialogTitle><DialogDescription className={styles.dialogDescription}>Заявку № {request.number} буде скасовано. Перевірку рецепта та оформлення цієї заявки буде припинено.</DialogDescription>
-        <div className={styles.dialogActions}><DialogClose asChild><button className={styles.secondary}>Залишити заявку</button></DialogClose><DialogClose asChild><button className={styles.confirm} onClick={() => { cancel(request.id, ownerId); router.replace('/profile?tab=orders'); }}>Скасувати заявку</button></DialogClose></div>
-      </DialogPrimitive.Content></DialogPortal></Dialog>}
+      {request.state === 'active' && <CancelRequestDialog request={request} />}
     </>;
   }
   const active = mine.filter(r => r.state === 'active');
@@ -90,7 +86,7 @@ function OrderCard({ order: initialOrder }: { order: AccountOrder }) {
     <div className={styles.heading}><div><h2>№ {orderNumber(order._id, order.createdAt)}</h2><p>{date(order.createdAt)}</p></div><span className={`${styles.badge} ${styles[display.badgeState]}`} role="status">{display.badge}</span></div>
     <div className={styles.cardSummary}><Thumbnails items={order.items} /><div className={styles.cardText}><strong>{productCount(order.items.length)} · {receiving}</strong><p>{display.payment === 'При отриманні' ? 'Оплата при отриманні' : display.payment}</p></div><strong>{money(order.total)}</strong></div>
     <div className={styles.cardActions}>
-      <Link className={styles.textLink} href={'/profile?tab=orders&order=' + encodeURIComponent(order._id)}>Переглянути замовлення<Image src="/images/account/arrow-right.svg" alt="" width={16} height={16} /></Link>
+      <Link className={styles.textLink} href={'/profile?tab=orders&order=' + encodeURIComponent(order._id)} aria-label="Переглянути замовлення"><span className={styles.desktopAction}>Переглянути замовлення</span><span className={styles.mobileAction} aria-hidden="true">Переглянути</span><Image src="/images/account/arrow-right.svg" alt="" width={16} height={16} /></Link>
       <CancelOrderDialog order={order} onCancelled={setOverride} className={styles.cancelLink} />
     </div>
   </section>;
@@ -101,9 +97,21 @@ function Thumbnails({ items }: { items: CartItem[] }) {
 }
 function RequestCard({ request }: { request: PrescriptionRequest }) {
   const status = requestStatus(request);
-  return <Link href={`/profile?tab=orders&request=${request.id}`} className={styles.orderCard}>
-    <div className={styles.heading}><div><h3>Заявка № {request.number}</h3><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{labels[status]}</span></div>
+  return <section aria-label={`Заявка № ${request.number}`} className={styles.orderCard}>
+    <div className={styles.heading}><div><h3><Link href={`/profile?tab=orders&request=${request.id}`}>Заявка № {request.number}</Link></h3><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{labels[status]}</span></div>
     <div className={styles.cardSummary}><Thumbnails items={request.items} /><div className={styles.cardText}><strong>{productCount(request.items.length)} · Оформлення не завершено</strong><p>{status === 'approved' ? 'Рецепт підтверджено. Можна продовжити оформлення.' : status === 'needs-new-photo' ? 'Потрібно замінити фото рецепта.' : 'Рецепт надіслано на перевірку.'}</p></div><strong>{money(total(request.items))}</strong></div>
-    <span className={styles.textLink}>Переглянути статус<Image src="/images/account/arrow-right.svg" alt="" width={16} height={16} /></span>
-  </Link>;
+    <div className={styles.cardActions}>
+      <Link className={styles.textLink} href={`/profile?tab=orders&request=${request.id}`} aria-label="Переглянути статус"><span className={styles.desktopAction}>Переглянути статус</span><span className={styles.mobileAction} aria-hidden="true">Переглянути</span><Image src="/images/account/arrow-right.svg" alt="" width={16} height={16} /></Link>
+      <CancelRequestDialog request={request} compact />
+    </div>
+  </section>;
+}
+
+function CancelRequestDialog({ request, compact = false }: { request: PrescriptionRequest; compact?: boolean }) {
+  const cancel = usePrescriptionRequestStore(state => state.cancel);
+  const router = useRouter();
+  return <Dialog><DialogTrigger asChild><button type="button" className={compact ? `${styles.cancelLink} ${styles.mobileRequestCancel}` : styles.cancel} aria-label="Скасувати заявку">{compact ? 'Скасувати' : 'Скасувати заявку'}</button></DialogTrigger><DialogPortal><DialogOverlay className={styles.overlay} /><DialogPrimitive.Content className={styles.dialog}>
+    <DialogTitle className={styles.dialogTitle}>Скасувати заявку?</DialogTitle><DialogDescription className={styles.dialogDescription}>Заявку № {request.number} буде скасовано. Перевірку рецепта та оформлення цієї заявки буде припинено.</DialogDescription>
+    <div className={styles.dialogActions}><DialogClose asChild><button className={styles.secondary}>Залишити заявку</button></DialogClose><DialogClose asChild><button className={styles.confirm} onClick={() => { cancel(request.id, request.ownerId); router.replace('/profile?tab=orders'); }}>Скасувати заявку</button></DialogClose></div>
+  </DialogPrimitive.Content></DialogPortal></Dialog>;
 }

@@ -32,7 +32,7 @@ export function PasswordRecovery() {
       return;
     }
     const next: Record<string, string> = {};
-    if (code !== '482913') next.code = 'Неправильний код. Для тестування введіть 482913.';
+    if (code !== '482913') next.code = 'Код неправильний або строк його дії минув.';
     if (password.length < 8) next.password = 'Пароль має містити щонайменше 8 символів.';
     else if (new TextEncoder().encode(password).length > 72) next.password = 'Пароль має бути не довшим за 72 байти.';
     if (password !== confirmation) next.confirmation = 'Паролі не збігаються.';
@@ -41,7 +41,7 @@ export function PasswordRecovery() {
     setCode(''); setPassword(''); setConfirmation(''); setVisible([false, false]); setNotice(''); setStep('complete');
     requestAnimationFrame(() => heading.current?.focus());
   }
-  const ready = code.length === 6 && password.length >= 8 && confirmation.length > 0;
+  const ready = code.length > 0 && password.length > 0 && confirmation.length > 0;
   return <div className={styles.page}>
     <section className={`${auth.card} ${styles.card}`} aria-labelledby="recovery-title">
       <div className={auth.heading + ' ' + styles.heading}>
@@ -56,9 +56,9 @@ export function PasswordRecovery() {
             {errors.email && <p id="recovery-email-error" className={auth.error} role="alert">{errors.email}</p>}
           </div> : <div className={styles.fields}>
             <div className={auth.field}><label htmlFor="recovery-code">Шестизначний код</label><Input ref={codeInput} id="recovery-code" className={auth.input} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 цифр із листа" value={code} onChange={e => { setCode(e.target.value.replace(/\D/g, '')); setErrors(current => ({ ...current, code: '' })); }} required aria-invalid={!!errors.code} aria-describedby="recovery-code-help recovery-code-error" />
-              <p className={auth.help} id="recovery-code-help">Для тестування використовуйте код 482913.</p>
               <p className={auth.error} id="recovery-code-error" role={errors.code ? 'alert' : undefined}>{errors.code}</p>
             </div>
+            <p className={auth.help} id="recovery-code-help">Для тестування використовуйте код 482913.</p>
             {[{ label: 'Новий пароль', placeholder: 'Мінімум 8 символів', value: password, update: setPassword, key: 'password', ref: passwordInput }, { label: 'Підтвердіть новий пароль', placeholder: 'Повторіть новий пароль', value: confirmation, update: setConfirmation, key: 'confirmation', ref: confirmationInput }].map((field, index) => <div className={auth.field} key={field.key}>
               <label htmlFor={'recovery-' + field.key}>{field.label}</label><div className={auth.passwordField}>
                 <Input ref={field.ref} id={'recovery-' + field.key} type={visible[index] ? 'text' : 'password'} autoComplete="new-password" className={auth.input + ' ' + auth.passwordInput} placeholder={field.placeholder} value={field.value} onChange={e => { field.update(e.target.value); setErrors(current => ({ ...current, [field.key]: '' })); }} required aria-invalid={!!errors[field.key]} aria-describedby={errors[field.key] ? 'recovery-' + field.key + '-error' : undefined} />

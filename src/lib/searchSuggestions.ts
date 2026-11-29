@@ -13,6 +13,19 @@ export interface SearchProduct {
   dosage?: string;
   packSize?: number;
   requiresPrescription?: boolean;
+  dosageForm?: string;
+}
+
+export function mobileSuggestedQueries(query: string, products: SearchProduct[], ingredients: string[]) {
+  const ingredient = ingredients.find(value => !/[,;+]/.test(value));
+  if (!ingredient) return suggestedQueries(query, products, ingredients).map(label => ({ label, query: label }));
+  const base = ingredient.toLocaleLowerCase('uk-UA');
+  const instrumental: Record<string, string> = { 'ібупрофен': 'ібупрофеном', 'парацетамол': 'парацетамолом' };
+  return [
+    { label: base, query: base },
+    ...(products.some(product => product.dosageForm === 'tablets') ? [{ label: `${base} таблетки`, query: base, form: 'tablets' }] : []),
+    { label: instrumental[base] ? `препарати з ${instrumental[base]}` : `препарати: ${base}`, query: base },
+  ];
 }
 
 export function suggestedQueries(query: string, products: SearchProduct[], ingredients: string[]) {

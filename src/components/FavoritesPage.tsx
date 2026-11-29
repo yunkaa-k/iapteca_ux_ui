@@ -65,7 +65,7 @@ export function FavoritesPage() {
 
       {!hydrated ? <p className={styles.loading} role="status">Завантаження обраного…</p> : items.length === 0 ? (
         <div className={styles.empty}>
-          <div className={styles.emptyIcon}><Image src="/images/home/heart-header.svg" alt="" width={28} height={28} /></div>
+          <div className={styles.emptyIcon}><Image className={styles.desktopEmptyIcon} src="/images/home/heart-header.svg" alt="" width={28} height={28} /><Image className={styles.mobileEmptyIcon} src="/images/catalog/empty-favorites.svg" alt="" width={22} height={22} /></div>
           <h2>В обраному поки немає товарів</h2>
           <p>Натискайте на сердечко біля товару, щоб зберегти його тут.</p>
           <Link className={styles.primaryButton} href="/catalog">Перейти до каталогу</Link>

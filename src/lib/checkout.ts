@@ -23,13 +23,13 @@ export const normalizePhone = (value: string) => value.replace(/[\s()\-]/g, '').
 export function validateCheckout(form: CheckoutForm): CheckoutErrors {
   const errors: CheckoutErrors = {};
   if (form.name.trim().length < 2 || form.name.trim().length > 100) errors.name = 'Укажіть ім’я та прізвище';
-  if (!/^\+380\d{9}$/.test(normalizePhone(form.phone))) errors.phone = 'Укажіть коректний номер телефону';
-  if (form.email && (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) errors.email = 'Укажіть коректну електронну адресу';
+  if (!/^\+380\d{9}$/.test(normalizePhone(form.phone))) errors.phone = form.phone.trim() ? 'Укажіть коректний номер телефону' : 'Укажіть номер телефону';
+  if (form.email.trim() && (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) errors.email = 'Укажіть коректну електронну адресу';
   if (!['pickup', 'courier'].includes(form.receiving)) errors.receiving = 'Оберіть спосіб отримання.';
   if (form.receiving !== 'courier' && !DEMO_PHARMACIES.some(p => p.id === form.pharmacyId)) errors.pharmacyId = 'Оберіть аптеку для самовивозу.';
   if (form.receiving === 'courier') {
     if (form.city.trim().length < 2 || form.city.length > 100) errors.city = 'Укажіть місто';
-    if (form.address.trim().length < 5 || form.address.length > 200) errors.address = 'Укажіть вулицю, будинок і квартиру';
+    if (form.address.trim().length < 5 || form.address.length > 200) errors.address = 'Укажіть адресу доставки';
   }
   if (!['on-receipt', 'online-after-confirmation', 'online'].includes(form.payment)) errors.payment = 'Оберіть спосіб оплати.';
   return errors;

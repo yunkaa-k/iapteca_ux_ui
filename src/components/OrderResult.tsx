@@ -9,15 +9,17 @@ import { orderNumber } from '@/lib/checkout';
 import { money } from '@/lib/product';
 import styles from './OrderResult.module.css';
 import { DemoPaymentNotice } from './DemoPaymentNotice';
+import { useIsMobile } from '@/lib/useIsMobile';
 
 function Icon({ name }: { name: string }) { return <Image src={'/images/checkout/' + name + '.svg'} alt="" width={24} height={24} />; }
-export function OrderResult({ orderId }: { orderId?: string }) {
+export function OrderResult({ orderId, reviewPayment = false }: { orderId?: string; reviewPayment?: boolean }) {
   const receipt = useCheckoutStore(state => orderId ? state.receipts[orderId] : undefined);
   const { user, isLoading } = useAuthStore();
   const hydrated = useHydrated();
   const [copyState, setCopyState] = useState('');
   const [expandedOrder, setExpandedOrder] = useState<string>();
   const productsId = useId();
+  const isMobile = useIsMobile();
   if (!hydrated || (receipt?.ownerId && isLoading && !user)) return <div className={styles.page} role="status">Завантажуємо підтвердження…</div>;
   if (!receipt || (receipt.ownerId && receipt.ownerId !== user?._id)) return <div className={styles.page}><section className={styles.receipt}><h1>Підтвердження недоступне</h1><p>У цій браузерній сесії немає даних цього замовлення.</p><Link href="/catalog" className={styles.primary}>Перейти до каталогу</Link></section></div>;
   const { contact, delivery, payment } = receipt.checkout;
@@ -26,9 +28,14 @@ export function OrderResult({ orderId }: { orderId?: string }) {
   const displayedItems = expanded ? receipt.items : receipt.items.slice(0, 3);
   const paid = receipt.checkout.paymentMode === 'demo' && receipt.checkout.demoPaymentStatus === 'paid';
   const failed = receipt.checkout.paymentMode === 'demo' && receipt.checkout.demoPaymentStatus === 'failed';
+  if (isMobile && failed && !reviewPayment) return <div className={styles.page}><DemoPaymentNotice key={receipt.id} orderId={receipt.id} checkout={receipt.checkout} guestToken={receipt.guestPaymentToken} onPaid={checkout => useCheckoutStore.getState().updateReceiptCheckout(receipt.id, checkout)} compact={{ number, total: receipt.total }} /></div>;
   return <div className={styles.page}><section className={styles.receipt + (paid ? ' ' + styles.paid : '')} aria-labelledby="order-success-title">
-    <header className={styles.heading}><span className={failed ? styles.failure : styles.success}><Image src={failed ? '/images/checkout/error.svg' : '/images/checkout/success.svg'} alt="" width={failed ? 24 : 32} height={failed ? 24 : 32} /></span><h1 id="order-success-title">{paid ? 'Замовлення оформлено та оплачено!' : failed ? 'Замовлення збережено' : 'Замовлення оформлено!'}</h1><p>{paid ? 'Оплату успішно підтверджено. Перевіряйте статус у «Мої замовлення».' : failed ? 'Оплату ще не підтверджено.' : delivery.method === 'courier' ? 'Ми повідомимо про передачу замовлення кур’єру.' : 'Ми повідомимо, коли замовлення буде готове до отримання.'}</p></header>
-    <DemoPaymentNotice orderId={receipt.id} checkout={receipt.checkout} guestToken={receipt.guestPaymentToken} onPaid={checkout => useCheckoutStore.getState().updateReceiptCheckout(receipt.id, checkout)} />
+    <header className={styles.heading}>
+      <span className={failed ? styles.failure : styles.success}><Image src={failed ? '/images/checkout/error.svg' : '/images/checkout/success.svg'} alt="" width={failed || isMobile ? 24 : 32} height={failed || isMobile ? 24 : 32} /></span>
+      <h1 id="order-success-title">{reviewPayment && failed ? 'Оплата замовлення' : paid ? 'Замовлення оформлено та оплачено!' : failed ? 'Замовлення збережено' : 'Замовлення оформлено!'}</h1>
+      <p>{paid ? 'Оплату успішно підтверджено. Перевіряйте статус у «Мої замовлення».' : failed ? 'Оплату ще не підтверджено.' : 'Замовлення прийнято. Перевіряйте його статус у «Мої замовлення».'}</p>
+    </header>
+    <DemoPaymentNotice key={receipt.id} initialEditing={reviewPayment && failed} processingTotal={receipt.total} orderId={receipt.id} checkout={receipt.checkout} guestToken={receipt.guestPaymentToken} onPaid={checkout => useCheckoutStore.getState().updateReceiptCheckout(receipt.id, checkout)} />
     <div className={styles.digitalReceipt}>
       <table id={productsId} className={styles.table}><thead><tr><th>Товар</th><th>Кількість</th><th>Сума</th></tr></thead><tbody>{displayedItems.map(item => <tr key={item._id}><td><div className={styles.product}><div className={styles.image}>{item.image && <Image src={item.image} alt="" fill sizes="144px" />}</div><div><strong>{item.name}</strong><p>{item.description}</p></div></div></td><td>{item.quantity} шт.</td><td>{money(item.price * item.quantity)}</td></tr>)}</tbody></table>
       {receipt.items.length > 3 && <div className={styles.listControls}><span aria-live="polite">{expanded ? `Усі ${receipt.items.length} товарів` : `Показано 3 з ${receipt.items.length} товарів`}</span><button type="button" aria-expanded={expanded} aria-controls={productsId} onClick={() => setExpandedOrder(expanded ? undefined : receipt.id)}>{expanded ? 'Згорнути' : `Показати ще ${receipt.items.length - 3}`}<Image src={'/images/faq/chevron-' + (expanded ? 'up' : 'down') + '.svg'} alt="" width={16} height={16} aria-hidden="true" /></button></div>}

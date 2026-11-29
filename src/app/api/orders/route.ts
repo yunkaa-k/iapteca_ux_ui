@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import { connectDB, OrderModel, MedicationModel, BundleModel } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
@@ -36,8 +37,7 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Невірний формат замовлення.' }, { status: 400 }); }
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Невірний формат замовлення.' }, { status: 400 });
   if (!user && !body.checkout) return NextResponse.json({ error: 'Auth' }, { status: 401 });
-  const origin = req.headers.get('origin');
-  if (origin && origin !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+  if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
   const submissionKey = req.headers.get('Idempotency-Key');
   if (submissionKey !== null && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(submissionKey)) {
     return NextResponse.json({ error: 'Некоректний ключ оформлення замовлення.' }, { status: 400 });

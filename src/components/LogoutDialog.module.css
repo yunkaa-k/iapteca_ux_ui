@@ -61,7 +61,8 @@
 .error { margin: 0; color: var(--iapteca-error-ink); font-size: 14px; line-height: 20px; }
 
 @media (max-width: 767px) {
-  .dialog { top: 50%; padding: 24px 16px; max-height: calc(100dvh - 32px); overflow-y: auto; gap: 16px; }
-  .title { font-size: 24px; line-height: 32px; }
+  .dialog { top: 50%; width: 358px; padding: 32px; max-height: calc(100dvh - 32px); overflow-y: auto; gap: 24px; }
+  .title { font-size: 20px; line-height: 28px; }
   .actions { flex-direction: column; gap: 12px; }
+  .actions button { flex: 0 0 auto; width: 100%; min-height: 48px; }
 }

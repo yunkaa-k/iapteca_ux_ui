@@ -39,6 +39,7 @@
 .legend { display: flex; align-items: center; gap: 8px; color: var(--iapteca-success-ink); font-size: 13px; line-height: 20px; }
 .legend > span { width: 8px; height: 8px; border-radius: 50%; background: var(--iapteca-success); }
 .map { position: relative; height: 240px; overflow: hidden; border-radius: 12px; background: var(--iapteca-background); margin-top: -4px; }
+.mapFrame { position: relative; }
 .mapCanvas { position: absolute; inset: 0; transition: transform .15s ease-out; }
 .mapCanvas > img:first-child { object-fit: cover; }
 .pin { position: absolute; width: 28px; height: 36px; cursor: pointer; }
@@ -58,6 +59,7 @@
 .pickup .secondary { width: 320px; max-width: 100%; }
 .invalid { border-color: var(--iapteca-error); }
 .summary { display: flex; flex-direction: column; gap: 24px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; padding: 24px; }
+.summaryItems, .otcNotice { display: none; }
 .summary dl { display: flex; flex-direction: column; gap: 16px; margin: -8px 0 0; }
 .summary dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .summary dt { color: var(--iapteca-text); flex: 1; min-width: 0; }
@@ -102,15 +104,38 @@
   .card, .summary { padding: 16px; }
   .twoColumns, .addressColumns { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .input { font-size: 16px; }
-  .choice { min-height: 80px; }
-  .map { height: 220px; }
+  .choice { min-height: 74px; }
+  .choice > span { font-size: 16px; line-height: 24px; }
+  .choice small { font-size: 14px; line-height: 20px; }
+  .choice:has(input:checked) { background: var(--secondary); }
+  .mapFrame { display: flex; flex-direction: column; gap: 8px; }
+  .map { height: 160px; }
+  .pin { width: 24px; height: 31px; }
+  .pin img { left: 0; top: 0; }
+  .location { top: 80%; }
+  .pickup .zoom { display: none; }
+  .attribution { position: static; padding: 0; background: transparent; font-size: 12px; line-height: 16px; }
   .pickup .secondary { width: 100%; }
   .summary { gap: 16px; }
+  .summaryItems { display: flex; flex-direction: column; gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .summaryItems li { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+  .summaryImage { position: relative; flex: 0 0 56px; width: 56px; height: 56px; }
+  .summaryImage img { object-fit: contain; }
+  .summaryItems li > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .summaryItems strong { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .summary .summaryItems p { margin: 0; font-size: 14px; line-height: 20px; }
+  .summary dl > .desktopSummaryItem { display: none; }
+  .otcNotice { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: var(--secondary); }
+  .otcNotice strong { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .otcNotice p { margin: 0; font-size: 14px; line-height: 20px; color: var(--iapteca-muted); }
+  .processingPage { padding-block: 48px; }
   .summary dl { margin: 0; }
   .summary dl > div { min-height: 24px; }
+  .summary dl > div { font-size: 16px; line-height: 24px; }
   .summary dt { overflow-wrap: anywhere; }
   .summary p { margin: 0; font-size: 12px; line-height: 16px; }
   .total { margin: 0; }
+  .total span { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--iapteca-heading); }
   .noPharmacy { padding: 16px; }
   .noPharmacy > div > * { width: 100%; }
   .errorCard { padding: 24px 16px; }

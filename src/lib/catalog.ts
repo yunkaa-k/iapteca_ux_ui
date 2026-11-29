@@ -12,9 +12,12 @@ export const catalogDosages = ['200 мг', '400 мг', '500 мг', '5 мг', '60
 export const catalogCategoryOrder = ['Застуда та грип', 'Біль і запалення', 'Шлунково-кишковий тракт', 'Серцево-судинні', 'Вітаміни та мінерали', 'Дерматологія та догляд'] as const;
 
 const productPlural = new Intl.PluralRules('uk-UA');
-export function catalogResultCount(count: number) {
+export function catalogProductCount(count: number) {
   const form = productPlural.select(count);
-  return `Знайдено ${count} ${form === 'one' ? 'товар' : form === 'few' ? 'товари' : 'товарів'}`;
+  return `${count} ${form === 'one' ? 'товар' : form === 'few' ? 'товари' : 'товарів'}`;
+}
+export function catalogResultCount(count: number) {
+  return `Знайдено ${catalogProductCount(count)}`;
 }
 
 // Keep instruction caveats on product pages, not in the age facet labels.

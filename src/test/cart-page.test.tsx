@@ -35,4 +35,12 @@ describe('cart page', () => {
     expect(screen.getByRole('link', { name: 'Перейти до перевірки рецепта' })).toHaveAttribute('href', '/cart/prescription');
     expect(screen.queryByRole('link', { name: 'Перейти до оформлення' })).not.toBeInTheDocument();
   });
+
+  it('describes bundle contents and quantity instead of a marketing description', () => {
+    useCartStore.setState({ items: [{ ...item, kind: 'bundle', name: 'Аптечка', description: 'Набір у дорогу', quantity: 2, components: [{ medication: 'a' }, { medication: 'b' }, { medication: 'c' }] } as CartItem] });
+    render(<CartPage />);
+    expect(screen.getByText('3 позиції · 2 набори')).toBeInTheDocument();
+    expect(screen.getByText('Товари (1 позиція)')).toBeInTheDocument();
+    expect(screen.getByText('Якщо додасте рецептурний препарат, перед оформленням знадобиться фото або скан рецепта для перевірки фармацевтом.')).toBeInTheDocument();
+  });
 });

@@ -21,6 +21,14 @@ function contacts() {
 function pickup() { contacts(); fireEvent.click(screen.getByRole('button', { name: 'Обрати iApteca · Центр' })); fireEvent.click(screen.getByRole('radio', { name: /^При отриманні/ })); }
 
 describe('checkout and receipt', () => {
+  it('allows omitted or whitespace-only optional email but validates a supplied address', () => {
+    const valid = { ...emptyCheckout, name: 'Тестовий покупець', phone: '+380670000000', receiving: 'pickup' as const, pharmacyId: 'center', payment: 'on-receipt' as const };
+    expect(validateCheckout(valid)).toEqual({});
+    expect(validateCheckout({ ...valid, email: '   ' })).toEqual({});
+    expect(validateCheckout({ ...valid, email: 'test@gmail' }).email).toBe('Укажіть коректну електронну адресу');
+    expect(validateCheckout({ ...valid, email: ' test@example.test ' })).toEqual({});
+    expect(parseCheckout({ ...valid, email: '' }).details?.contact).not.toHaveProperty('email');
+  });
   it('shows the complete empty form and requires its fields instead of creating an order immediately', () => {
     const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock);
     render(<CheckoutContent />);

@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
@@ -5,8 +6,7 @@ import { connectDB, OrderModel } from '@/lib/db';
 
 // Local simulation only: no card details and no payment provider are involved.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const origin = req.headers.get('origin');
-  if (origin && origin !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+  if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
   const user = await getAuthUser();
   const token = req.headers.get('authorization')?.replace(/^Bearer /, '');
   const guest = token && /^[a-f0-9]{64}$/.test(token) ? { user: { $exists: false }, guestPaymentTokenHash: createHash('sha256').update(token).digest('hex') } : undefined;

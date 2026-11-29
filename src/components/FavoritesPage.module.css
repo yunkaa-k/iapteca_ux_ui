@@ -32,6 +32,7 @@
 }
 .empty { min-height: 326px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; margin-top: 24px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: #fff; text-align: center; padding: 48px; }
 .emptyIcon { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: #ebf2ff; }
+.mobileEmptyIcon { display: none; }
 .empty h2 { margin: 0; font-size: 24px; line-height: 33px; font-weight: 600; color: var(--iapteca-heading); }
 .empty p { margin: 0; color: var(--iapteca-muted); font-size: 14px; line-height: 19px; }
 .empty .primaryButton { width: 256px; max-width: 100%; }
@@ -48,7 +49,13 @@
   .summary strong { font-size: 20px; line-height: 28px; }
   .actions { flex-direction: column; gap: 12px; }
   .actions > button { width: 100%; min-height: 48px; }
-  .empty { margin-top: 0; min-height: 318px; padding: 24px 16px; }
-  .empty h2 { font-size: 24px; line-height: 32px; }
-  .empty p { line-height: 20px; }
+  .page:has(.empty) { padding-bottom: 48px; }
+  .page:has(.empty) .heading { gap: 24px; }
+  .empty { margin-top: 0; min-height: 318px; padding: 40px 16px; }
+  .emptyIcon { width: 64px; height: 64px; flex-shrink: 0; }
+  .desktopEmptyIcon { display: none; }
+  .mobileEmptyIcon { display: block; }
+  .empty h2 { font-size: 20px; line-height: 28px; }
+  .empty p { font-size: 16px; line-height: 24px; }
+  .empty .primaryButton { width: 100%; }
 }

@@ -53,16 +53,29 @@
 
 @media (max-width: 767px) {
   .page { padding: 24px 16px 32px; min-height: 0; }
-  .receipt { padding: 24px 16px; gap: 24px; }
-  .heading h1, .receipt > h1 { font-size: 28px; line-height: 36px; }
+  .page:has([data-payment-processing]) { padding-block: 48px; }
+  .receipt { padding: 24px 16px 16px; gap: 24px; border-radius: 16px; }
+  .heading { gap: 16px; }
+  .heading h1, .receipt > h1 { font-size: 24px; line-height: 32px; }
+  .heading p { font-size: 16px; line-height: 24px; }
+  .success { width: 44px; height: 44px; }
+  .number { gap: 12px; }
+  .number > div { flex: 1; }
+  .number > div > div { justify-content: space-between; }
+  .number p { font-size: 14px; }
   .table, .table tbody { display: block; }
   .table thead { display: none; }
-  .table tr { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--iapteca-border); }
+  .digitalReceipt { border-top: 1px solid var(--iapteca-border); }
+  .table tr { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; gap: 4px 12px; padding: 16px 0; border-bottom: 1px solid var(--iapteca-border); }
   .table td { display: block; padding: 0; border: 0; }
-  .table td:first-child { grid-column: 1 / -1; }
+  .table td:first-child { display: contents; }
   .table td:nth-child(2), .table td:nth-child(3), .paid .table td:nth-child(2), .paid .table td:nth-child(3) { grid-column: 2; width: auto; text-align: left; font-size: 14px; line-height: 20px; }
-  .product { gap: 12px; }
-  .image, .paid .image { width: 72px; height: 64px; flex-basis: 72px; }
+  .product { display: contents; }
+  .product > div:last-child { grid-column: 2 / -1; }
+  .image, .paid .image { grid-column: 1; grid-row: 1 / 3; align-self: center; width: 56px; height: 56px; }
+  .product p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
+  .table td:nth-child(3), .paid .table td:nth-child(3) { grid-column: 3; text-align: right; font-size: 16px; line-height: 24px; font-weight: 700; }
+  .table td:nth-child(2), .paid .table td:nth-child(2) { color: var(--iapteca-muted); line-height: 24px; }
   .product strong { font-size: 16px; line-height: 24px; font-weight: 500; }
   .details { grid-template-columns: minmax(0,1fr); gap: 24px; padding-block: 0 24px; }
   .details section { gap: 16px; }
@@ -72,4 +85,6 @@
   .actions .primary, .actions .secondary, .paid .actions a { width: 100%; }
   .total { padding-inline: 0; }
   .listControls { flex-wrap: wrap; padding: 8px 0; }
+  .receipt:has([data-payment-processing]) { padding: 0; border: 0; background: transparent; }
+  .receipt:has([data-payment-processing]) > .heading, .receipt:has([data-payment-processing]) > .digitalReceipt { display: none; }
 }

@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import { connectDB, UserModel } from '@/lib/db';
 import bcrypt from 'bcrypt';
@@ -7,8 +8,7 @@ import { logger } from '@/lib/logger';
 
 export async function POST(req: Request) {
   try {
-    const origin = req.headers.get('origin');
-    if (origin && origin !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+    if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
     const body = await req.json();
     const email = typeof body.email === 'string' ? normalizeEmail(body.email) : '';
     const password = typeof body.password === 'string' ? body.password : '';

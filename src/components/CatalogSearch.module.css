@@ -96,16 +96,40 @@
 .mobileBack { display: none; }
 @media (max-width: 767px) {
   .search { width: 100%; gap: 8px; padding-left: 12px; }
+  .search > img { flex-basis: 24px; }
   .submit { min-width: 78px; padding: 10px 12px; }
   .search input { font-size: 16px; }
-  .clearQuery { width: 28px; flex-basis: 28px; }
-  .wrapper[data-mobile-open] { position: fixed; inset: 64px 0 0; z-index: 55; padding: 0 16px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--iapteca-surface); }
-  .mobileBack { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--iapteca-primary); font-size: 16px; }
-  .panel, .productPanel { position: static; width: 100%; max-height: none; padding: 16px 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .clearQuery { display: none; }
+  .wrapper[data-mobile-open] { position: fixed; inset: 0; z-index: 70; padding: 24px 16px; overflow-y: auto; overscroll-behavior: contain; background: var(--iapteca-surface); }
+  .wrapper[data-mobile-open] .search { margin-left: 52px; width: calc(100% - 52px); }
+  .wrapper[data-mobile-open] .clearQuery { display: none; }
+  .mobileBack { position: absolute; top: 28px; left: 16px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--iapteca-muted); cursor: pointer; }
+  .panel, .productPanel { position: static; width: 100%; max-height: none; margin-top: 32px; padding: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
   .initialPanel { gap: 24px; }
   .initialPanel .section { padding: 0; }
   .columns { grid-template-columns: minmax(0,1fr); gap: 24px; }
-  .queries { padding: 0 0 24px; border-right: 0; border-bottom: 1px solid var(--iapteca-border); }
+  .queries { padding: 0; border: 0; }
+  .queries .section + .section { margin-top: 32px; padding-top: 0; border: 0; }
+  .queryList { gap: 0; }
+  .queryChoice { min-height: 48px; padding: 12px 0; gap: 16px; font-size: 16px; line-height: 24px; font-weight: 400; }
+  .queryChoice > img:first-child { flex-basis: 24px; }
+  .queryChoice > img:last-child { margin-left: auto; flex: 0 0 20px; }
+  .queryPrimary, .queryChoice:hover { background: transparent; }
+  .ingredientChoice { padding: 12px 16px; border-radius: 12px; background: var(--secondary); }
+  .ingredientChoice > img { display: none; }
+  .ingredientChoice > span { gap: 8px; }
+  .ingredientChoice strong { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .ingredientChoice small { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .productPanel h2 { font-size: 14px; line-height: 20px; font-weight: 400; margin-bottom: 12px; }
+  .product { display: grid; grid-template-columns: 60px minmax(0,1fr); min-height: 92px; column-gap: 16px; row-gap: 0; }
+  .productLink { display: contents; }
+  .productImage { grid-column: 1; grid-row: 1 / 3; width: 60px; height: 60px; }
+  .productCopy { grid-column: 2; align-self: end; gap: 4px; }
+  .productCopy strong { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .productCopy > span { font-size: 14px; line-height: 20px; }
+  .productCopy > .availability, .cartButton { display: none; }
+  .price { grid-column: 2; align-self: start; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .allResults { min-height: 48px; margin-top: 24px; background: var(--iapteca-primary); color: white; border: 0; }
   .symptoms { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .productName { overflow-wrap: anywhere; }
 }

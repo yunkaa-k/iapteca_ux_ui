@@ -1,0 +1,6 @@
+.card { display: flex; flex-direction: column; gap: 16px; padding: 16px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; color: var(--iapteca-heading); }
+.icon { display: grid; place-items: center; width: 32px; height: 32px; }
+.card h1 { margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; }
+.card p { margin: 0; font-size: 16px; line-height: 24px; color: var(--iapteca-muted); }
+.card > div { display: flex; justify-content: space-between; gap: 16px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.card strong { white-space: nowrap; }

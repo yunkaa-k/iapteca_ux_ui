@@ -1,10 +1,11 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import { connectDB, UserModel } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
 
 export async function PUT(req: Request) {
   try {
-    if (req.headers.get('origin') && req.headers.get('origin') !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+    if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
     const user = await getAuthUser();
     if (!user) return NextResponse.json({ error: 'Auth' }, { status: 401 });
     await connectDB();

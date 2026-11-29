@@ -32,7 +32,7 @@ export function CancelOrderDialog({ order, onCancelled, className = styles.cance
   }
 
   return <Dialog open={open} onOpenChange={value => { if (!submitting.current) { setOpen(value); setError(''); } }}>
-    <DialogTrigger asChild><button type="button" className={className}>Скасувати замовлення</button></DialogTrigger>
+    <DialogTrigger asChild><button type="button" className={className} aria-label="Скасувати замовлення">{className === styles.cancelLink ? <><span className={styles.desktopAction}>Скасувати замовлення</span><span className={styles.mobileAction} aria-hidden="true">Скасувати</span></> : 'Скасувати замовлення'}</button></DialogTrigger>
     <DialogPortal><DialogOverlay className={styles.overlay} /><DialogPrimitive.Content className={styles.dialog} aria-busy={pending}>
       <DialogTitle className={styles.dialogTitle}>Скасувати замовлення?</DialogTitle>
       <DialogDescription className={styles.dialogDescription}>{orderDisplay(order).paid ? 'Скасуємо замовлення та передамо повернення оплачених коштів у обробку. Статус повернення буде видно в деталях замовлення.' : `Замовлення № ${orderNumber(order._id, order.createdAt)} буде скасовано. Ви не зможете отримати товари за цим замовленням.`}</DialogDescription>

@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import { connectDB, OrderModel, MedicationModel } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
@@ -12,8 +13,7 @@ class OrderActionError extends Error {
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const origin = req.headers.get('origin');
-  if (origin && origin !== new URL(req.url).origin) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
+  if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
   const user = await getAuthUser();
   if (!user) return NextResponse.json({ error: 'Auth' }, { status: 401 });
   let status: unknown;

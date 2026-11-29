@@ -81,5 +81,13 @@
   .row { flex-wrap: wrap; gap: 16px; }
   .passwordActions { flex-direction: column; align-items: stretch; gap: 12px; }
   .passwordActions button { width: 100%; min-height: 48px; white-space: normal; }
+  .securityEditing .passwordActions button { min-height: 48px; }
+  .securityEditing .fieldError { font-size: 14px; line-height: 20px; }
+  .securityEditing .passwordHint { margin-top: 8px; line-height: 20px; }
+  .passwordGrid .passwordLabel, .passwordGrid input { font-weight: 400; }
+  .securityEditing .form > p { line-height: 20px; }
+  .securityEditing .passwordActions { gap: 16px; }
+  .form input[aria-invalid=true] { border-color: var(--iapteca-border); }
+  .form input:focus-visible { outline-offset: 0; }
   .toast { width: calc(100% - 32px); right: 16px; top: 80px; }
 }

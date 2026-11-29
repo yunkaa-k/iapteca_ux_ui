@@ -25,9 +25,9 @@ const categories = [
 ];
 
 const benefits = [
-  { title: 'Швидка доставка', detail: 'по всій Україні', image: '/images/home/service-delivery.svg' },
+  { title: 'Швидка доставка', detail: 'Самовивіз або кур’єр', image: '/images/home/service-delivery.svg' },
   { title: 'Сертифіковані препарати', detail: 'Перевірена якість', image: '/images/home/service-certified.svg' },
-  { title: 'Вигідні ціни', detail: 'та аналоги', image: '/images/home/service-discount.svg' },
+  { title: 'Вигідні ціни', detail: 'Порівнюйте доступні варіанти', image: '/images/home/service-discount.svg' },
   { title: 'Зручне отримання', detail: 'Самовивіз або доставка', image: '/images/home/service-pickup.svg' },
 ];
 
@@ -73,7 +73,7 @@ export function HomePage({ featuredMedications, kits = [] }: { featuredMedicatio
                   id="home-search"
                   name="search"
                   type="search"
-                  placeholder="Шукайте за симптомами, назвою чи діючою речовиною..."
+                  placeholder="Назва або діюча речовина"
                 />
                 <button className={styles.searchButton} type="submit">Знайти</button>
               </form>
