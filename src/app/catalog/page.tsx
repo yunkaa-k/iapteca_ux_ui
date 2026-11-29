@@ -56,7 +56,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <span className={styles.emptyIcon}><Image src="/images/home/search.svg" alt="" width={20} height={20} /></span>
             <h2>{query.search ? 'За запитом нічого не знайдено' : query.hasFilters ? 'За вибраними фільтрами товарів не знайдено' : 'У каталозі поки немає товарів'}</h2>
             <p>{query.search ? 'Перевірте написання або спробуйте інший запит.' : query.hasFilters ? 'Скиньте фільтри або оберіть іншу лікарську форму.' : 'Товари з’являться після наповнення каталогу.'}</p>
-            {(query.search || query.hasFilters) && <Link className={styles.primaryButton} href={query.hasFilters && query.search ? `/catalog?search=${encodeURIComponent(query.search)}` : '/catalog'}>{query.hasFilters ? 'Скинути фільтри' : 'Переглянути всі товари'}</Link>}
+            {(query.search || query.hasFilters) && <Link className={styles.primaryButton} href={query.hasFilters && query.search ? `/catalog?search=${encodeURIComponent(query.search)}` : '/catalog'}>{query.hasFilters ? 'Скинути фільтри' : 'Очистити пошук'}</Link>}
           </div>
         )}
         {medications.length > 0 && <p className={styles.disclaimer}>Перед застосуванням ознайомтеся з інструкцією та проконсультуйтеся з лікарем або фармацевтом.</p>}

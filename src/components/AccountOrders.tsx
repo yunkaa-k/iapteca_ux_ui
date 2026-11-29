@@ -28,6 +28,16 @@ const descriptions = {
   cancelled: ['Заявку скасовано', 'Перевірку рецепта та оформлення цієї заявки припинено.'],
   completed: ['Замовлення оформлено', 'Заявку перенесено до оформлених замовлень.'],
 };
+function prescriptionCopy(request: PrescriptionRequest) {
+  const multi = request.items.filter(item => item.requiresPrescription).length > 1;
+  const status = requestStatus(request);
+  return {
+    multi,
+    badge: multi && status === 'reviewing' ? 'Очікує перевірки рецептів' : multi && status === 'approved' ? 'Рецепти підтверджено' : labels[status],
+    title: multi && status === 'reviewing' ? 'Рецепти перевіряє фармацевт' : multi && status === 'approved' ? 'Рецепти підтверджено' : descriptions[status][0],
+    summary: status === 'approved' ? `${multi ? 'Рецепти підтверджено' : 'Рецепт підтверджено'}. Можна продовжити оформлення.` : status === 'needs-new-photo' ? 'Потрібно замінити фото рецепта.' : multi ? 'Рецепти надіслано на перевірку.' : 'Рецепт надіслано на перевірку.',
+  };
+}
 const total = (items: CartItem[]) => items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
 export function AccountOrders({ ownerId, orders, requestId, orderId }: { ownerId: string; orders: AccountOrder[]; requestId?: string; orderId?: string }) {
@@ -49,18 +59,19 @@ export function AccountOrders({ ownerId, orders, requestId, orderId }: { ownerId
   if (requestId && !request) return <section className={styles.panel}><h2>Заявка недоступна</h2><p>У цьому акаунті та поточній браузерній сесії такої заявки немає.</p><Link className={styles.textLink} href="/profile?tab=orders">← До моїх замовлень</Link></section>;
   if (request) {
     const status = requestStatus(request);
-    const [title, description] = descriptions[status];
+    const copy = prescriptionCopy(request);
+    const description = descriptions[status][1];
     return <>
       <Link className={styles.back} href="/profile?tab=orders">← До моїх замовлень</Link>
       <section className={styles.panel} aria-label="Деталі заявки">
-        <div className={styles.heading}><div><h2>Заявка № {request.number}</h2><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{labels[status]}</span></div>
-        <div className={`${styles.explanation} ${styles[status]}`} role="status"><strong>{title}</strong><p>{description}</p></div>
+        <div className={styles.heading}><div><h2>Заявка № {request.number}</h2><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{copy.badge}</span></div>
+        <div className={`${styles.explanation} ${styles[status]}`} role="status"><strong>{copy.title}</strong><p>{description}</p></div>
         <h2>Товари в заявці</h2><ProductRows items={request.items} />
         <div className={styles.total}><span>Вартість товарів</span><strong>{money(total(request.items))}</strong></div><p>Отримання та оплату ви оберете під час оформлення.</p>
       </section>
-      <section className={styles.panel} aria-label="Рецепти заявки"><h2>Рецепт</h2>
+      <section className={styles.panel} aria-label="Рецепти заявки"><h2>{copy.multi ? 'Рецепти' : 'Рецепт'}</h2>
         {request.items.filter(item => item.requiresPrescription).map(item => <div className={styles.file} key={item._id}><span className={styles.receipt}><Image src="/images/prescription/receipt.svg" alt="" width={24} height={24} /></span><div><strong>{request.entries[item._id]?.fileName || 'Рецепт ще не додано'}</strong><p>До препарату: {item.name}</p></div></div>)}
-        <p>{status === 'approved' ? 'Підтвердження стосується рецептурного препарату в цій заявці.' : status === 'needs-new-photo' ? 'Нове фото замінить попередній файл. Після завантаження надішліть його на перевірку.' : 'Після перевірки результат з’явиться в «Мої замовлення».'}</p>
+        <p>{status === 'approved' ? copy.multi ? 'Підтвердження стосується рецептурних препаратів у цій заявці.' : 'Підтвердження стосується рецептурного препарату в цій заявці.' : status === 'needs-new-photo' ? 'Нове фото замінить попередній файл. Після завантаження надішліть його на перевірку.' : 'Після перевірки результат з’явиться в «Мої замовлення».'}</p>
         {request.state === 'active' && <Link className={status === 'reviewing' ? styles.secondary : styles.primary} href={status === 'approved' ? `/checkout?request=${request.id}` : status === 'needs-new-photo' ? `/cart/prescription?request=${request.id}&from=details` : '/catalog'}>{status === 'approved' ? 'Продовжити оформлення' : status === 'needs-new-photo' ? 'Замінити фото' : 'Перейти до каталогу'}</Link>}
       </section>
       {request.state === 'active' && <CancelRequestDialog request={request} />}
@@ -69,8 +80,8 @@ export function AccountOrders({ ownerId, orders, requestId, orderId }: { ownerId
   const active = mine.filter(r => r.state === 'active');
   return <>
     {active.length > 0 && <section className={styles.requests} aria-label="Заявки на замовлення"><h2>Заявки на замовлення · {active.length}</h2><p>Тут можна перевірити рецепт і продовжити оформлення. Інші покупки можна робити окремо.</p>{active.map(r => <RequestCard request={r} key={r.id} />)}</section>}
-    <h2 className={styles.sectionHeading}>Оформлені замовлення · {orders.length}</h2>
-    {orders.length === 0 ? <section className={styles.panel}><h2>Замовлень ще немає</h2><p>Оформлені замовлення з’являться тут.</p><Link className={styles.secondary} href="/catalog">Перейти до каталогу</Link></section> : orders.map(order => <OrderCard order={order} key={JSON.stringify([order._id, order.status, order.checkout])} />)}
+    {(orders.length > 0) && <h2 className={styles.sectionHeading}>Оформлені замовлення · {orders.length}</h2>}
+    {orders.length === 0 && active.length === 0 ? <section className={`${styles.panel} ${styles.emptyOrders}`} aria-label="Замовлень ще немає"><span className={styles.emptyOrdersIcon}><Image src="/images/account/orders-empty.svg" alt="" width={24} height={24} /></span><h2>У вас ще немає замовлень</h2><p>Знайдіть потрібні препарати або готову аптечку в каталозі.</p><Link className={styles.primary} href="/catalog">Перейти до каталогу</Link></section> : orders.map(order => <OrderCard order={order} key={JSON.stringify([order._id, order.status, order.checkout])} />)}
   </>;
 }
 
@@ -97,9 +108,10 @@ function Thumbnails({ items }: { items: CartItem[] }) {
 }
 function RequestCard({ request }: { request: PrescriptionRequest }) {
   const status = requestStatus(request);
+  const copy = prescriptionCopy(request);
   return <section aria-label={`Заявка № ${request.number}`} className={styles.orderCard}>
-    <div className={styles.heading}><div><h3><Link href={`/profile?tab=orders&request=${request.id}`}>Заявка № {request.number}</Link></h3><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{labels[status]}</span></div>
-    <div className={styles.cardSummary}><Thumbnails items={request.items} /><div className={styles.cardText}><strong>{productCount(request.items.length)} · Оформлення не завершено</strong><p>{status === 'approved' ? 'Рецепт підтверджено. Можна продовжити оформлення.' : status === 'needs-new-photo' ? 'Потрібно замінити фото рецепта.' : 'Рецепт надіслано на перевірку.'}</p></div><strong>{money(total(request.items))}</strong></div>
+    <div className={styles.heading}><div><h3><Link href={`/profile?tab=orders&request=${request.id}`}>Заявка № {request.number}</Link></h3><p>{date(request.createdAt)}</p></div><span className={`${styles.badge} ${styles[status]}`}>{copy.badge}</span></div>
+    <div className={styles.cardSummary}><Thumbnails items={request.items} /><div className={styles.cardText}><strong>{productCount(request.items.length)} · Оформлення не завершено</strong><p>{copy.summary}</p></div><strong>{money(total(request.items))}</strong></div>
     <div className={styles.cardActions}>
       <Link className={styles.textLink} href={`/profile?tab=orders&request=${request.id}`} aria-label="Переглянути статус"><span className={styles.desktopAction}>Переглянути статус</span><span className={styles.mobileAction} aria-hidden="true">Переглянути</span><Image src="/images/account/arrow-right.svg" alt="" width={16} height={16} /></Link>
       <CancelRequestDialog request={request} compact />

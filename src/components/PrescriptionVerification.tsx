@@ -12,6 +12,9 @@ import { useHydrated } from '@/lib/useHydrated';
 import { money } from '@/lib/product';
 import styles from './Prescription.module.css';
 
+const packagePlural = new Intl.PluralRules('uk-UA');
+const packageCount = (quantity: number) => `${quantity} ${packagePlural.select(quantity) === 'one' ? 'упаковка' : packagePlural.select(quantity) === 'few' ? 'упаковки' : 'упаковок'}`;
+
 const statusLabels = { attached: 'Рецепт прикріплено', reviewing: 'На перевірці', approved: 'Рецепт підтверджено', 'needs-new-photo': 'Потрібне нове фото' };
 
 export function PrescriptionVerification({ requestId, returnToDetails = false }: { requestId?: string; returnToDetails?: boolean }) {
@@ -74,10 +77,11 @@ export function PrescriptionVerification({ requestId, returnToDetails = false }:
         {required.map(item => {
           const entry = prescriptionFor(item, entries);
           const status = entry?.status;
+          const description = item.activeIngredient && item.description.startsWith(`${item.activeIngredient} · `) ? item.description.slice(item.activeIngredient.length + 3) : item.description;
           const editable = !reviewing && (!status || status === 'attached' || status === 'needs-new-photo');
           return <article className={styles.card} key={item._id}>
             <div className={styles.photo}>{item.image && <Image src={item.image} alt="" fill sizes="120px" />}</div>
-            <div className={styles.product}><h2>{item.name}</h2><p>{item.description} · {item.quantity} уп.</p><span>Потрібен рецепт</span></div>
+            <div className={styles.product}><h2>{item.name}</h2><p>{description} · {item.quantity} уп.</p><span>Потрібен рецепт</span></div>
             <div className={styles.attachment}>
               <p className={`${styles.status} ${status === 'needs-new-photo' ? styles.needsNewPhoto : status ? styles[status] : ''}`} role="status">{status ? statusLabels[status] : 'Рецепт ще не додано'}</p>
               {entry && <div className={styles.fileRow}><span>{entry.fileName}</span>{status === 'attached' && <>
@@ -105,8 +109,8 @@ export function PrescriptionVerification({ requestId, returnToDetails = false }:
           {approved ? <Link className={styles.primary} href={request ? `/checkout?request=${request.id}` : '/checkout'}>Перейти до оформлення</Link> : !reviewing && (attached > 0 || multi) && <button className={styles.primary} disabled={!canSubmit} onClick={submitVerification}>Надіслати на перевірку</button>}
         </div>
       </section>
-      <aside className={styles.summary} aria-label="Ваше замовлення"><h2>Ваше замовлення</h2><dl>
-        {items.map(item => <div key={item._id}><dt>{item.name} × {item.quantity}</dt><dd>{money(item.price * item.quantity)}</dd></div>)}
+      <aside className={styles.summary} aria-label="Ваше замовлення"><h2>Ваше замовлення</h2><ul className={styles.summaryItems}>{items.map(item => <li key={item._id}><span className={styles.summaryPhoto}>{item.image && <Image src={item.image} alt="" fill sizes="56px" />}</span><div><strong>{item.name}</strong><p>{packageCount(item.quantity)} · {money(item.price * item.quantity)}</p></div></li>)}</ul><dl>
+        {items.map(item => <div className={styles.desktopSummaryItem} key={item._id}><dt>{item.name} × {item.quantity}</dt><dd>{money(item.price * item.quantity)}</dd></div>)}
         <div className={styles.divider}><dt className={styles.muted}>Товари</dt><dd>{money(total)}</dd></div><div><dt className={styles.muted}>Отримання</dt><dd>Безкоштовно</dd></div>
       </dl><div className={styles.total}><span>До сплати</span><strong>{money(total)}</strong></div></aside>
     </div>

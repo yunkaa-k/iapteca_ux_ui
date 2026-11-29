@@ -21,6 +21,7 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
   const [consent, setConsent] = useState(false);
   const [fields, setFields] = useState<AuthFieldErrors>({});
   const [error, setError] = useState('');
+  const [credentialsRejected, setCredentialsRejected] = useState(false);
   const [pending, setPending] = useState(false);
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -32,6 +33,7 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
     const validation = validateEmailAuth(identifier, password, registration, consent);
     setFields(validation);
     setError('');
+    setCredentialsRejected(false);
     if (Object.keys(validation).length) {
       if (validation.email) identifierRef.current?.focus();
       else if (validation.password) passwordRef.current?.focus();
@@ -48,6 +50,7 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
       if (!response.ok) {
         setError(data.error || 'Не вдалося виконати запит. Спробуйте ще раз.');
         if (data.fields) setFields(data.fields);
+        if (!registration && response.status === 401) setCredentialsRejected(true);
         return;
       }
       setUser(data.user);
@@ -73,17 +76,17 @@ export function AuthForm({ mode, returnTo }: { mode: 'login' | 'register'; retur
           <p>{prescriptionReturn ? 'Збережемо заявку у «Мої замовлення». Після входу повернемо вас до прикріпленого рецепта.' : registration ? 'Зберігайте обране, переглядайте замовлення та оформлюйте покупки швидше.' : 'Увійдіть, щоб переглядати свої замовлення та збережені товари.'}</p>
         </div>
         <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-          {error && <p className={styles.banner} role="alert">{error}</p>}
+          {error && <p id="auth-server-error" className={styles.banner} role="alert">{error}</p>}
           <div className={styles.fields}>
           <div className={styles.field}>
             <label htmlFor="auth-identifier">Електронна пошта</label>
-            <Input ref={identifierRef} id="auth-identifier" name="email" type="email" autoComplete="username" className={styles.input} placeholder="name@example.com" value={identifier} disabled={pending} required aria-invalid={!!fields.email} aria-describedby={fields.email ? 'identifier-error' : undefined} onChange={(event) => { setIdentifier(event.target.value); setFields((current) => ({ ...current, email: undefined })); setError(''); }} />
+            <Input ref={identifierRef} id="auth-identifier" name="email" type="email" autoComplete="username" className={styles.input} placeholder="name@example.com" value={identifier} disabled={pending} required aria-invalid={!!fields.email || credentialsRejected} aria-describedby={fields.email ? 'identifier-error' : credentialsRejected ? 'auth-server-error' : undefined} onChange={(event) => { setIdentifier(event.target.value); setFields((current) => ({ ...current, email: undefined })); setError(''); setCredentialsRejected(false); }} />
             {fields.email && <p className={styles.error} id="identifier-error">{fields.email}</p>}
           </div>
           <div className={styles.field}>
             <label htmlFor="auth-password">Пароль</label>
             <div className={styles.passwordField}>
-              <Input ref={passwordRef} id="auth-password" name="password" type={passwordVisible ? 'text' : 'password'} autoComplete={registration ? 'new-password' : 'current-password'} className={`${styles.input} ${styles.passwordInput}`} placeholder={registration ? 'Придумайте пароль' : 'Введіть пароль'} value={password} disabled={pending} required aria-invalid={!!fields.password} aria-describedby={fields.password ? 'password-error' : registration ? 'password-help' : undefined} onChange={(event) => { setPassword(event.target.value); setFields((current) => ({ ...current, password: undefined })); setError(''); }} />
+              <Input ref={passwordRef} id="auth-password" name="password" type={passwordVisible ? 'text' : 'password'} autoComplete={registration ? 'new-password' : 'current-password'} className={`${styles.input} ${styles.passwordInput}`} placeholder={registration ? 'Придумайте пароль' : 'Введіть пароль'} value={password} disabled={pending} required aria-invalid={!!fields.password || credentialsRejected} aria-describedby={fields.password ? 'password-error' : credentialsRejected ? 'auth-server-error' : registration ? 'password-help' : undefined} onChange={(event) => { setPassword(event.target.value); setFields((current) => ({ ...current, password: undefined })); setError(''); setCredentialsRejected(false); }} />
               <button className={styles.passwordToggle} type="button" aria-label={passwordVisible ? 'Приховати пароль' : 'Показати пароль'} aria-controls="auth-password" aria-pressed={passwordVisible} disabled={pending} onClick={() => setPasswordVisible((visible) => !visible)}>
                 <Image src={passwordVisible ? '/images/auth/eye-off.svg' : '/images/auth/eye.svg'} alt="" width={24} height={24} />
               </button>

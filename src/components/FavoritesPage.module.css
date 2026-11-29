@@ -44,9 +44,9 @@
   .heading h1 { font-size: 28px; line-height: 36px; }
   .heading p { line-height: 20px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-  .summary { order: 1; margin: 0; flex-direction: column; align-items: stretch; gap: 16px; }
-  .summary p { justify-content: space-between; }
-  .summary strong { font-size: 20px; line-height: 28px; }
+  .summary { order: 1; margin: 0; padding: 16px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; flex-direction: column; align-items: stretch; gap: 12px; }
+  .summary p { justify-content: space-between; font-size: 14px; line-height: 20px; }
+  .summary strong { font-size: 16px; line-height: 24px; }
   .actions { flex-direction: column; gap: 12px; }
   .actions > button { width: 100%; min-height: 48px; }
   .page:has(.empty) { padding-bottom: 48px; }

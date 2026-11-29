@@ -31,6 +31,33 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('account prescription requests', () => {
+  it('shows the catalog recovery action only for a truly empty history', () => {
+    const view = render(<AccountOrders ownerId={user._id} orders={[]} />);
+    expect(screen.getByRole('heading', { name: 'У вас ще немає замовлень' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Перейти до каталогу' })).toHaveAttribute('href', '/catalog');
+    expect(screen.queryByRole('heading', { name: 'Оформлені замовлення · 0' })).not.toBeInTheDocument();
+    act(() => { createRequest(); });
+    expect(screen.queryByRole('heading', { name: 'У вас ще немає замовлень' })).not.toBeInTheDocument();
+    view.unmount();
+  });
+  it('uses plural labels for two prescriptions in the list and approved request details', () => {
+    vi.useFakeTimers();
+    const second = { ...rx, _id: 'second-rx', name: 'Другий рецептурний препарат' };
+    const items = [rx, second, other];
+    const draft = usePrescriptionStore.getState();
+    draft.attach(rx, 'first.jpg'); draft.attach(second, 'second.jpg'); draft.submit(items);
+    const id = usePrescriptionRequestStore.getState().create(user._id, items, usePrescriptionStore.getState().entries)!;
+    const view = render(<AccountOrders ownerId={user._id} orders={[]} />);
+    expect(screen.getByText('Очікує перевірки рецептів')).toBeInTheDocument();
+    expect(screen.getByText('Рецепти надіслано на перевірку.')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(REVIEW_DELAY));
+    view.rerender(<AccountOrders ownerId={user._id} orders={[]} requestId={id} />);
+    expect(screen.getByRole('heading', { name: 'Рецепти' })).toBeInTheDocument();
+    expect(screen.getByText('Підтвердження стосується рецептурних препаратів у цій заявці.')).toBeInTheDocument();
+    expect(screen.getByText('first.jpg')).toBeInTheDocument();
+    expect(screen.getByText('second.jpg')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Продовжити оформлення' })).toHaveAttribute('href', `/checkout?request=${id}`);
+  });
   it('saves one independent snapshot and avoids duplicate submissions', () => {
     const id = createRequest();
     expect(createRequest()).toBe(id);

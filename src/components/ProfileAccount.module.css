@@ -79,6 +79,17 @@
   .passwordGrid .passwordLabel:first-child, .passwordGrid .passwordLabel:nth-child(2), .passwordGrid .passwordLabel:nth-child(3) { grid-column: auto; grid-row: auto; }
   .passwordLabel { max-width: none; }
   .row { flex-wrap: wrap; gap: 16px; }
+  .row:has(> .profileAction) { flex-wrap: nowrap; gap: 8px; }
+  .profileAction { background: transparent; border: 0; min-height: 44px; padding: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .securityDefault { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px 8px; }
+  .securityDefault > h2 { grid-column: 1; grid-row: 1; align-self: center; }
+  .securitySummary { display: contents; }
+  .securitySummary > .profileAction { grid-column: 2; grid-row: 1; }
+  .securitySummary > div { grid-column: 1 / -1; }
+  .securitySummary strong { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .securitySummary p { margin-top: 16px; line-height: 20px; }
+  .fields:not(.editingFields) { gap: 20px; }
+  .form input::placeholder { color: var(--iapteca-muted); opacity: 1; }
   .passwordActions { flex-direction: column; align-items: stretch; gap: 12px; }
   .passwordActions button { width: 100%; min-height: 48px; white-space: normal; }
   .securityEditing .passwordActions button { min-height: 48px; }

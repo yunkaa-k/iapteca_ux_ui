@@ -1,3 +1,5 @@
+import { COURIER_DELIVERY_FEE } from './delivery';
+
 export const DEMO_PHARMACIES = [
   { id: 'center', name: 'iApteca · Центр', address: 'вул. Центральна, 12', x: 381, y: 62 },
   { id: 'myronosytska', name: 'iApteca · Мироносицька', address: '', x: 459, y: 117 },
@@ -38,7 +40,7 @@ export function checkoutDetails(form: CheckoutForm, outcome?: import('./demo-pay
   const pharmacy = DEMO_PHARMACIES.find(p => p.id === form.pharmacyId);
   return {
     contact: { name: form.name.trim(), phone: normalizePhone(form.phone), ...(form.email.trim() ? { email: form.email.trim().toLowerCase() } : {}) },
-    delivery: form.receiving === 'courier' ? { method: 'courier', city: form.city.trim(), address: form.address.trim(), fee: 59 } : { method: 'pickup', pharmacyId: pharmacy!.id, pharmacyName: pharmacy!.name, address: pharmacy!.address, fee: 0 },
+    delivery: form.receiving === 'courier' ? { method: 'courier', city: form.city.trim(), address: form.address.trim(), fee: COURIER_DELIVERY_FEE } : { method: 'pickup', pharmacyId: pharmacy!.id, pharmacyName: pharmacy!.name, address: pharmacy!.address, fee: 0 },
     payment: form.payment as CheckoutDetails['payment'],
     ...(form.payment === 'online' && outcome ? { paymentMode: 'demo' as const, demoPaymentStatus: outcome === 'success' ? 'paid' as const : 'failed' as const } : {}),
   };

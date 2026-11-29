@@ -12,6 +12,7 @@ import { requestStatus, usePrescriptionRequestStore } from '@/lib/store/prescrip
 import { useCheckoutStore } from '@/lib/store/checkoutStore';
 import { checkoutDetails, DEMO_PHARMACIES, emptyCheckout, validateCheckout, type CheckoutForm } from '@/lib/checkout';
 import { money } from '@/lib/product';
+import { COURIER_DELIVERY_FEE } from '@/lib/delivery';
 import styles from './Checkout.module.css';
 import { DemoCardFields } from './DemoCardFields';
 import { demoPaymentOutcome, emptyDemoCard, validateDemoCard } from '@/lib/demo-payment';
@@ -63,7 +64,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
   const errors = validateCheckout(form);
   const cardErrors = form.payment === 'online' ? validateDemoCard(card) : {};
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const deliveryFee = form.receiving === 'courier' ? 59 : 0;
+  const deliveryFee = form.receiving === 'courier' ? COURIER_DELIVERY_FEE : 0;
   const pharmacy = DEMO_PHARMACIES.find(p => p.id === form.pharmacyId);
   const pickupUnavailable = form.receiving !== 'courier' && pickupUnavailablePreview;
   const cartPath = request ? '/profile?tab=orders&request=' + request.id : '/cart';
@@ -175,7 +176,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
       <div className={styles.sections}>
         <section className={styles.card} aria-labelledby="checkout-contact-title"><h2 id="checkout-contact-title">Контактні дані</h2><div className={styles.twoColumns}>{field('name', 'Ім’я та прізвище *', 'Як до вас звертатися', 'name')}{field('phone', 'Номер телефону *', '+380 (__) ___ __ __', 'tel', 'tel')}</div>{field('email', 'Електронна пошта (необов’язково)', 'example@email.com', 'email', 'email')}</section>
         <fieldset className={styles.card}><legend>Спосіб отримання</legend>
-          <div className={styles.twoColumns} id="checkout-receiving">{([{ id: 'pickup', title: 'Самовивіз з аптеки', caption: 'Безкоштовно' }, { id: 'courier', title: 'Кур’єрська доставка', caption: '59 грн за адресою' }] as const).map(option => <label className={styles.choice + (submitted && errors.receiving ? ' ' + styles.invalid : '')} key={option.id}><span><input type="radio" name="receiving" value={option.id} checked={form.receiving === option.id} disabled={pending} onChange={() => patch({ receiving: option.id })} />{option.title}</span><small>{option.caption}</small></label>)}</div>
+          <div className={styles.twoColumns} id="checkout-receiving">{([{ id: 'pickup', title: 'Самовивіз з аптеки', caption: 'Безкоштовно' }, { id: 'courier', title: 'Кур’єрська доставка', caption: `${COURIER_DELIVERY_FEE} грн за адресою` }] as const).map(option => <label className={styles.choice + (submitted && errors.receiving ? ' ' + styles.invalid : '')} key={option.id}><span><input type="radio" name="receiving" value={option.id} checked={form.receiving === option.id} disabled={pending} onChange={() => patch({ receiving: option.id })} />{option.title}</span><small>{option.caption}</small></label>)}</div>
           {form.receiving === 'courier' ? <div className={styles.addressColumns}>{field('city', 'Місто *', 'Введіть місто', 'address-level2')}{field('address', 'Вулиця, будинок, квартира *', 'Вулиця, будинок, квартира', 'street-address')}</div> : pickupUnavailable ? <div className={styles.noPharmacy}>
             <h2>Немає аптеки з усіма товарами</h2>
             <p>Для всіх товарів із кошика не знайдено спільної аптеки. Оберіть доставку або змініть склад кошика.</p>

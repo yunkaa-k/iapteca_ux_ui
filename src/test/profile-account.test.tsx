@@ -7,6 +7,17 @@ const user = { _id: 'owner', name: 'Олена', email: 'test@example.test', rol
 const view = () => render(<ProfileAccount user={user}><p>Existing orders</p></ProfileAccount>);
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe('account design feedback', () => {
+  it('opens empty password fields with the design placeholders and cancels without a request', () => {
+    const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock);
+    view(); fireEvent.click(screen.getByRole('button', { name: 'Змінити пароль' }));
+    expect(screen.getByPlaceholderText('Введіть поточний пароль')).toHaveAttribute('autoComplete', 'current-password');
+    expect(screen.getByPlaceholderText('Придумайте новий пароль')).toHaveAttribute('autoComplete', 'new-password');
+    expect(screen.getByPlaceholderText('Повторіть новий пароль')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Зберегти пароль' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
+    expect(screen.queryByPlaceholderText('Введіть поточний пароль')).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it('retains the verified current-password error while showing new-field errors and clears it when edited', async () => {
     const request = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ fields: { currentPassword: 'Поточний пароль неправильний. Спробуйте ще раз.' } }) });
     vi.stubGlobal('fetch', request); view();

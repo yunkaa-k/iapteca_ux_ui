@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Image from 'next/image';
+import { deliveryPriceDescription } from '@/lib/delivery';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { useCartStore, type CartItem } from '@/lib/store/cartStore';
@@ -53,7 +54,7 @@ export function CartPage() {
       </article>)}
         <aside className={styles.prescription}><strong>{rx ? 'У вашому замовленні є рецептурні препарати' : knownOtc ? 'Рецепт для цих препаратів не потрібен' : 'Рецептурність окремих препаратів потребує уточнення'}</strong><p>{rx ? 'На наступному кроці додайте фото або скан рецепта для кожного рецептурного препарату. Фармацевт перевірить рецепти перед оформленням.' : 'Якщо додасте рецептурний препарат, перед оформленням знадобиться фото або скан рецепта для перевірки фармацевтом.'}</p></aside>
       </div>
-      <aside className={styles.summary} aria-label="Підсумок замовлення"><h2>Підсумок замовлення</h2><dl><div><dt>Товари ({countLabel(items.length, 'позиція', 'позиції', 'позицій')})</dt><dd>{money(total)}</dd></div><div className={styles.packageCount}><dt>Упаковок</dt><dd>{packages}</dd></div><div><dt>Доставка</dt><dd>На етапі оформлення</dd></div></dl><div className={styles.total}><span>До сплати</span><strong>{money(total)}</strong></div>{rx && !prescriptionsApproved(items, prescriptions) ? <Link className={styles.primary} href="/cart/prescription">Перейти до перевірки рецепта</Link> : <Link className={styles.primary} href="/checkout">Перейти до оформлення</Link>}<p>Кур’єрська доставка коштує 59 грн. Самовивіз з аптеки безкоштовний.</p></aside>
+      <aside className={styles.summary} aria-label="Підсумок замовлення"><h2>Підсумок замовлення</h2><dl><div><dt>Товари ({countLabel(items.length, 'позиція', 'позиції', 'позицій')})</dt><dd>{money(total)}</dd></div><div className={styles.packageCount}><dt>Упаковок</dt><dd>{packages}</dd></div><div><dt>Доставка</dt><dd>На етапі оформлення</dd></div></dl><div className={styles.total}><span>До сплати</span><strong>{money(total)}</strong></div>{rx && !prescriptionsApproved(items, prescriptions) ? <Link className={styles.primary} href="/cart/prescription">Перейти до перевірки рецепта</Link> : <Link className={styles.primary} href="/checkout">Перейти до оформлення</Link>}<p>{deliveryPriceDescription}</p></aside>
     </div>}
   </div>;
 }

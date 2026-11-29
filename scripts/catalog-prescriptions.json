@@ -6,5 +6,6 @@
   "Ревіт драже №100": { "requiresPrescription": false, "source": "https://drlz.moz.gov.ua/register/product/28931" },
   "Бісакодил-Дарниця 5 мг №30": { "requiresPrescription": false, "source": "https://darnytsia.ua/catalog/bisakodil-darnitsya" },
   "Нурофен Форте №12": { "requiresPrescription": false, "source": "https://drlz.moz.gov.ua/register/product/34012" },
-  "Метилурацил з мірамістином 30 г": { "requiresPrescription": false, "source": "https://darnytsia.ua/catalog/metiluratsil-z-miramistinom" }
+  "Метилурацил з мірамістином 30 г": { "requiresPrescription": false, "source": "https://darnytsia.ua/catalog/metiluratsil-z-miramistinom" },
+  "Азитроміцин-Дарниця 500 мг №3": { "requiresPrescription": true, "source": "https://darnytsia.ua/catalog/azitsin" }
 }

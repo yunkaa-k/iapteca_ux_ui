@@ -72,12 +72,15 @@ describe('mobile checkout and payment screens', () => {
     receipt();
     let finish!: (value: Response) => void;
     vi.mocked(fetch).mockImplementation(() => new Promise(resolve => { finish = resolve; }));
-    render(<OrderResult orderId={id} />);
+    const result = render(<OrderResult orderId={id} />);
     expect(screen.getByRole('heading', { name: 'Не вдалося підтвердити оплату' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'До оформлення' })).toHaveAttribute('href', '/checkout?order=' + id);
     fireEvent.click(screen.getByRole('button', { name: 'Повторити оплату' }));
+    expect(navigation.push).toHaveBeenCalledWith('/checkout?order=' + id);
     expect(fetch).not.toHaveBeenCalled();
+    result.unmount();
+    render(await CheckoutPage({ searchParams: Promise.resolve({ order: id }) }));
     card(); fireEvent.click(screen.getByRole('button', { name: 'Підтвердити оплату' }));
     expect(screen.getByRole('heading', { name: 'Обробляємо оплату' })).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/orders/${id}/demo-payment`, expect.objectContaining({ method: 'POST', body: '{"outcome":"success"}' }));

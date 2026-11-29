@@ -200,4 +200,8 @@
   .alternativeCard .doseNote { min-height: 40px; }
   .alternativeCard .featuredAvailability { font-size: 14px; }
   .alternativeCard .featuredFooter { margin-top: auto; }
+  .compactAlternative { min-height: 350px; gap: 8px; }
+  .compactAlternative .featuredSummary { min-height: 20px; }
+  .compactAlternative .doseNote { min-height: 20px; }
+  .compactAlternative .featuredFooter { gap: 8px; }
 }

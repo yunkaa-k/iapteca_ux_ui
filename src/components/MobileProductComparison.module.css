@@ -1,0 +1,19 @@
+.screen { color: var(--iapteca-heading); }
+.introduction { padding: 16px; background: white; }
+.heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.heading button { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; cursor: pointer; }
+.heading h1 { margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.heading h1:focus { outline: none; }
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.products article { display: flex; flex-direction: column; gap: 8px; padding: 12px; min-width: 0; border: 1px solid var(--iapteca-border); border-radius: 16px; }
+.products a { font-size: 14px; line-height: 20px; font-weight: 600; min-height: 40px; overflow-wrap: anywhere; }
+.image { position: relative; height: 48px; }
+.image img { object-fit: contain; }
+.products p { margin: 0; font-size: 12px; line-height: 18px; }
+.body { padding: 16px 16px 32px; }
+.facts { display: flex; flex-direction: column; gap: 32px; margin: 0; padding: 16px; background: white; border: 1px solid var(--iapteca-border); border-radius: 16px; }
+.facts > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--iapteca-border); }
+.facts dt { grid-column: 1 / -1; font-size: 14px; line-height: 20px; color: var(--iapteca-muted); }
+.facts dd { margin: 0; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.disclaimer { margin: 16px 0 0; color: var(--iapteca-muted); font-size: 14px; line-height: 20px; }
+.screen button:focus-visible, .screen a:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }

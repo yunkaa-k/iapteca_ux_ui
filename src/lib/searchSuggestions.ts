@@ -20,6 +20,7 @@ export function mobileSuggestedQueries(query: string, products: SearchProduct[],
   const ingredient = ingredients.find(value => !/[,;+]/.test(value));
   if (!ingredient) return suggestedQueries(query, products, ingredients).map(label => ({ label, query: label }));
   const base = ingredient.toLocaleLowerCase('uk-UA');
+  if (base !== 'ібупрофен') return suggestedQueries(query, products, ingredients).map(label => ({ label, query: label }));
   const instrumental: Record<string, string> = { 'ібупрофен': 'ібупрофеном', 'парацетамол': 'парацетамолом' };
   return [
     { label: base, query: base },

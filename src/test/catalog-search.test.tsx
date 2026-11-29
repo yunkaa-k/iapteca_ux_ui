@@ -17,6 +17,17 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('catalog suggestions', () => {
+  it('offers actual dose and pack queries for paracetamol on mobile and submits the selected query', async () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    vi.mocked(fetch).mockResolvedValueOnce(response({ products: [{ _id: 'p1', name: 'Парацетамол 500 мг №10', price: 45, stock: 2, dosage: '500 мг', packSize: 10, dosageForm: 'tablets', activeIngredient: 'Парацетамол' }], ingredients: ['Парацетамол'], correction: null }) as Response);
+    render(<CatalogSearch initialValue="" disabled={false} {...actions} />);
+    fireEvent.change(input(), { target: { value: 'пара' } });
+    const dose = await screen.findByRole('button', { name: 'парацетамол 500 мг' });
+    expect(screen.getByRole('button', { name: 'парацетамол №10' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'парацетамол таблетки' })).not.toBeInTheDocument();
+    fireEvent.click(dose);
+    expect(actions.onSearch).toHaveBeenCalledWith('парацетамол 500 мг');
+  });
   it('uses mobile query labels with working form filters and a single ingredient choice', async () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
     vi.mocked(fetch).mockResolvedValueOnce(response({ products: [{ _id: 'p1', name: 'Нурофен 200 мг №24', price: 145, stock: 2, activeIngredient: 'Ібупрофен', dosageForm: 'tablets' }], ingredients: ['Ібупрофен'], correction: null }) as Response);

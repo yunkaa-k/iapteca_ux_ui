@@ -19,12 +19,14 @@ type ProductCardProps = {
   medication: Medication;
   variant?: 'default' | 'featured' | 'alternative';
   referenceDosage?: string;
+  differentDoseLabel?: string;
+  showUnitPrice?: boolean;
   imageOverride?: string;
   summary?: string;
   footerAction?: ReactNode;
 };
 
-export function ProductCard({ medication: m, variant = 'default', imageOverride, summary, footerAction, referenceDosage }: ProductCardProps) {
+export function ProductCard({ medication: m, variant = 'default', imageOverride, summary, footerAction, referenceDosage, differentDoseLabel = 'Інше дозування', showUnitPrice = true }: ProductCardProps) {
   const addItem = useCartStore(s => s.addItem);
   const hydrated = useHydrated();
   const quantityInCart = useCartStore(state => state.items.find(item => item._id === m._id)?.quantity || 0);
@@ -52,7 +54,7 @@ export function ProductCard({ medication: m, variant = 'default', imageOverride,
     const sameDose = doseKnown && m.dosage === referenceDosage;
 
     return (
-      <article className={`${styles.featuredCard} ${alternative ? styles.alternativeCard : ''}`}>
+      <article className={`${styles.featuredCard} ${alternative ? styles.alternativeCard : ''} ${alternative && !showUnitPrice ? styles.compactAlternative : ''}`}>
         <Link className={styles.featuredImageLink} href={productHref(m)} aria-label={`Переглянути ${m.kind === 'bundle' ? 'аптечку' : 'препарат'}: ${m.name}${m.requiresPrescription === true ? '. Потрібен рецепт' : ''}`}>
           <span className={`${styles.media} ${!alternative && m.requiresPrescription === true ? styles.prescriptionMedia : ''}`}>
             {!alternative && m.requiresPrescription === true && <span className={styles.prescriptionBadge}><span aria-hidden="true" />Потрібен рецепт</span>}
@@ -67,14 +69,14 @@ export function ProductCard({ medication: m, variant = 'default', imageOverride,
         <div className={styles.featuredDetails}>
         <Link className={styles.featuredTitle} href={productHref(m)} title={m.name}>{m.name}</Link>
         <p className={styles.featuredSummary}>{summary || m.description}</p>
-        {alternative && <p className={`${styles.doseNote} ${doseKnown ? sameDose ? styles.sameDose : styles.differentDose : ''}`}>{doseKnown ? `${sameDose ? 'Та сама доза' : 'Інше дозування'} · ${m.dosage}` : 'Дозування потребує уточнення'}</p>}
+        {alternative && <p className={`${styles.doseNote} ${doseKnown ? sameDose ? styles.sameDose : styles.differentDose : ''}`}>{doseKnown ? `${sameDose ? 'Та сама доза' : differentDoseLabel} · ${m.dosage}` : 'Дозування потребує уточнення'}</p>}
         <p className={`${styles.featuredAvailability} ${m.stock <= 0 ? styles.featuredOutOfStock : ''}`}>
           <Image src={m.stock > 0 ? '/images/home/availability-dot.svg' : '/images/home/availability-error-dot.svg'} alt="" width={8} height={8} aria-hidden="true" />
           {m.stock > 0 ? 'В наявності' : 'Немає в наявності'}
         </p>
         </div>
         <div className={styles.featuredFooter}>
-          <div className={styles.featuredPrice}><strong>{m.price} грн</strong>{alternative && <span>{m.packSize && m.packSize > 0 ? unitPrice(m, 2) : 'Ціну за одиницю не вказано'}</span>}</div>
+          <div className={styles.featuredPrice}><strong>{m.price} грн</strong>{alternative && showUnitPrice && <span>{m.packSize && m.packSize > 0 ? unitPrice(m, 2) : 'Ціну за одиницю не вказано'}</span>}</div>
           {footerAction || <Button
             className={styles.featuredCartButton}
             type="button"

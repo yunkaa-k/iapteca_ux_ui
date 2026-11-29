@@ -16,15 +16,18 @@
 .toggle:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: -4px; border-radius: 14px; }
 .breadcrumbs a:focus-visible { outline: 2px solid var(--iapteca-primary); outline-offset: 3px; }
 
+.mobileChevron { display: none; }
 @media (max-width: 767px) {
   .page { width: calc(100% - 32px); padding: 24px 0 32px; gap: 24px; }
   .heading { gap: 16px; }
   .heading h1 { font-size: 28px; line-height: 36px; }
   .heading p { line-height: 24px; }
   .toggle { padding: 16px; min-height: 56px; gap: 12px; }
-  .question { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .question { font-size: 16px; line-height: 24px; font-weight: 600; }
   .action { font-size: 0; gap: 0; }
-  .action img { width: 24px; height: 24px; }
+  .action .desktopChevron { display: none; }
+  .action .mobileChevron { display: block; transform: rotate(90deg); }
+  .toggle[aria-expanded=true] .mobileChevron { transform: rotate(-90deg); }
   .answer { padding: 0 16px 16px; }
-  .answer p { font-size: 14px; line-height: 20px; }
+  .answer p { font-size: 16px; line-height: 24px; font-weight: 400; }
 }

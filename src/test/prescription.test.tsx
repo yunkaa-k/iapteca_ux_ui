@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrescriptionVerification } from '@/components/PrescriptionVerification';
 import { CheckoutContent as CheckoutPage } from '@/components/CheckoutContent';
@@ -20,6 +20,16 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('demo prescription verification', () => {
+  it('summarizes all products, quantities and totals without requiring a prescription for the OTC item', () => {
+    const otc = { ...second, requiresPrescription: false, quantity: 2, price: 40 };
+    useCartStore.setState({ items: [rx, otc] });
+    render(<PrescriptionVerification />);
+    const summary = screen.getByRole('complementary', { name: 'Ваше замовлення' });
+    expect(within(summary).getByText('1 упаковка · 120 грн')).toBeInTheDocument();
+    expect(within(summary).getByText('2 упаковки · 80 грн')).toBeInTheDocument();
+    expect(within(summary).getAllByText('200 грн')).toHaveLength(2);
+    expect(screen.getAllByLabelText(/Файл рецепта для/)).toHaveLength(1);
+  });
   it('requires every prescription and keeps each slot independent', () => {
     const store = usePrescriptionStore.getState();
     store.attach(rx, 'first.jpg');

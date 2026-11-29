@@ -50,3 +50,7 @@
   .consent { line-height: 20px; }
   .submit { line-height: 22px; }
 }
+
+@media (max-width: 767px) {
+  .banner { border-color: transparent; }
+}

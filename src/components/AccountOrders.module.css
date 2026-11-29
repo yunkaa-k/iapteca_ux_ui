@@ -132,3 +132,11 @@
   .mobileAction { display: inline; }
   .mobileRequestCancel { display: inline-flex; }
 }
+
+.emptyOrders { align-items: center; text-align: center; gap: 16px; }
+.emptyOrdersIcon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; }
+.emptyOrders > p { font-size: 16px; line-height: 24px; }
+@media (max-width: 767px) {
+  .emptyOrders { gap: 16px; }
+  .emptyOrders .primary { min-height: 48px; }
+}

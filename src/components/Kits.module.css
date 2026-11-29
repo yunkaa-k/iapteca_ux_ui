@@ -66,6 +66,7 @@
   .gallery { height: auto; min-height: 456px; }
 }
 
+.mobileReceiving { display: none; }
 @media (max-width: 767px) {
   .page { width: calc(100% - 32px); padding: 24px 0 32px; }
   .heading { gap: 16px; margin-bottom: 24px; }
@@ -85,14 +86,29 @@
   .gallery { min-height: 286px; padding: 16px; gap: 12px; }
   .galleryImage { width: 100%; height: 200px; }
   .galleryImage img { object-fit: contain; }
-  .gallery p { font-size: 14px; line-height: 20px; }
-  .purchase { min-height: 0; padding: 16px; gap: 16px; }
+  .gallery p { font-size: 14px; line-height: 20px; text-align: left; }
+  .purchase { display: grid; grid-template-columns: minmax(0,1fr) 144px; min-height: 0; padding: 16px; gap: 16px 12px; border: 1px solid var(--iapteca-border); }
+  .status, .specs, .purchase > p { grid-column: 1 / -1; }
+  .specs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .specs dt, .price span { font-size: 14px; }
+  .purchase > p { color: var(--iapteca-muted); font-size: 14px; line-height: 20px; font-weight: 400; }
+  .price { grid-column: 1; grid-row: 4; align-self: center; }
+  .price strong { font-size: 28px; line-height: 36px; }
   .specs { gap: 12px; }
-  .specs dd { font-size: 14px; line-height: 20px; }
-  .purchaseActions { flex-wrap: wrap; }
-  .purchaseActions .quantity { margin-right: calc(100% - 144px); }
+  .specs dd { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .purchaseActions { display: contents; }
+  .purchaseActions .quantity { grid-column: 2; grid-row: 4; align-self: center; }
+  .purchaseActions .primary { grid-column: 1 / -1; grid-row: 5; margin-right: 60px; }
+  .purchaseActions .favorite { grid-column: 2; grid-row: 5; justify-self: end; }
   .purchaseActions .primary { min-width: 0; height: auto; min-height: 48px; }
-  .fulfillment div { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .fulfillment { display: none; }
+  .mobileReceiving { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 8px; border-top: 1px solid var(--iapteca-border); padding-top: 16px; }
+  .mobileReceiving strong { font-size: 16px; line-height: 24px; font-weight: 500; }
+  .mobileReceiving p { margin: 0; color: var(--iapteca-muted); font-size: 14px; line-height: 20px; }
+  .contents dl { gap: 16px; }
+  .contents dl > div { padding: 0; border: 0; }
+  .contents dt { font-weight: 400; line-height: 24px; }
+  .contents dd { font-size: 14px; line-height: 20px; white-space: nowrap; }
   .contents { padding: 16px; margin-bottom: 24px; }
   .recommendations { min-height: 0; }
 }

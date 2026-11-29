@@ -46,7 +46,7 @@ describe('auth forms', () => {
   });
 
   it('keeps entered data and shows the server login error without redirecting', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: 'Неправильна електронна пошта або пароль.' }) }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({ error: 'Неправильна електронна пошта або пароль.' }) }));
     render(<AuthForm mode="login" />);
     fireEvent.change(screen.getByLabelText('Електронна пошта'), { target: { value: 'person@example.test' } });
     fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: 'incorrect' } });
@@ -54,6 +54,12 @@ describe('auth forms', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Неправильна електронна пошта або пароль.');
     expect(screen.getByLabelText('Електронна пошта')).toHaveValue('person@example.test');
     expect(navigation.replace).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Електронна пошта')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Пароль')).toHaveAttribute('aria-invalid', 'true');
+    fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: 'corrected' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Електронна пошта')).toHaveAttribute('aria-invalid', 'false');
+    expect(screen.getByLabelText('Пароль')).toHaveAttribute('aria-invalid', 'false');
   });
 
   it('creates an email account with consent, saves the session user and opens home', async () => {
@@ -92,4 +98,15 @@ describe('auth forms', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Увійти$/ }));
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(expected));
   });
+});
+
+it('does not mark credentials as incorrect for an origin rejection', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403, json: async () => ({ error: 'Недозволений запит.' }) }));
+  render(<AuthForm mode="login" />);
+  fireEvent.change(screen.getByLabelText('Електронна пошта'), { target: { value: 'person@example.test' } });
+  fireEvent.change(screen.getByLabelText('Пароль'), { target: { value: 'Password123' } });
+  fireEvent.click(screen.getByRole('button', { name: /^Увійти$/ }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Недозволений запит.');
+  expect(screen.getByLabelText('Електронна пошта')).toHaveAttribute('aria-invalid', 'false');
+  expect(screen.getByLabelText('Пароль')).toHaveAttribute('aria-invalid', 'false');
 });

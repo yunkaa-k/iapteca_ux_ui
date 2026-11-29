@@ -22,7 +22,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       return { _id: item.medication.toString(), kind: item.kind, slug: item.slug, name: item.name || medication?.name || 'Препарат', description: item.description || medication?.description || '', manufacturer: medication?.manufacturer || '', category: medication?.category || '', stock: medication?.stock || 0, image: item.image || medication?.image, price: item.price, quantity: item.quantity };
     }),
   }));
-  return <ProfileAccount key={order || request || tab || 'profile'} user={user} initialOrders={tab === 'orders' || !!request || !!order} requestDetails={!!request && !order} orderDetails={!!order}>
+  return <ProfileAccount key={order || request || tab || 'profile'} user={user} initialOrders={tab === 'orders' || !!request || !!order} requestDetails={!!request && !order} orderDetails={!!order} emptyOrders={orders.length === 0}>
     <AccountOrders ownerId={user._id} orders={orders} requestId={request} orderId={order} />
   </ProfileAccount>;
 }

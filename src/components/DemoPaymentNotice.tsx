@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import type { CheckoutDetails } from '@/lib/checkout';
 import { DemoCardFields } from './DemoCardFields';
 import { demoPaymentOutcome, emptyDemoCard, validateDemoCard } from '@/lib/demo-payment';
@@ -26,6 +28,7 @@ export function DemoPaymentNotice({ orderId, checkout, guestToken, onPaid, compa
   const wasEditing = useRef(false);
   const current = resolved || checkout;
   const isMobile = useIsMobile();
+  const router = useRouter();
   const errors = validateDemoCard(card);
   useEffect(() => {
     if (editing) formRef.current?.querySelector('input')?.focus();
@@ -59,12 +62,13 @@ export function DemoPaymentNotice({ orderId, checkout, guestToken, onPaid, compa
   if (compact) {
     if (pending) return <PaymentProcessing total={compact.total} />;
     return <section className={styles.compact} aria-labelledby="payment-error-title">
+      <span className={styles.errorMark}><Image src="/images/checkout/payment-error.png" alt="" width={24} height={24} /></span>
       <h1 id="payment-error-title">Не вдалося підтвердити оплату</h1>
       <p>Замовлення збережено. Повторіть оплату або поверніться до нього пізніше.</p>
       <strong className={styles.orderNumber}>№ {compact.number}</strong>
       <div className={styles.amount}><span>До сплати</span><strong>{money(compact.total)}</strong></div>
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {editing ? retryForm : <button ref={retryButton} className={styles.retry} type="button" onClick={() => { setCard(emptyDemoCard); setSubmitted(false); setError(''); setEditing(true); }}>Повторити оплату</button>}
+      {editing ? retryForm : <button ref={retryButton} className={styles.retry} type="button" onClick={() => router.push('/checkout?order=' + encodeURIComponent(orderId))}>Повторити оплату</button>}
       <Link className={styles.review} href={'/checkout?order=' + encodeURIComponent(orderId)}>До оформлення</Link>
     </section>;
   }

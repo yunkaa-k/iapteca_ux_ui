@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import mongoose from 'mongoose';
 
-// Screens 164:42, the 11 current catalog cards. Prices/stock are demonstration data.
+// Catalog cards and the additional two-prescription Figma flow. Prices/stock are demonstration data.
 // Unknown medical fields deliberately remain absent, rather than inferred from a name.
 const products = [
   { name: 'Валідол-Дарниця 60 мг №10', description: '60 мг · 10 табл.', price: 25, stock: 20, dosage: '60 мг', packSize: 10, dosageForm: 'tablets', image: '/images/catalog/validol.jpeg' },
@@ -11,6 +11,7 @@ const products = [
   { name: 'Цитрамон-Дарниця №10', description: '10 табл.', price: 52, stock: 20, packSize: 10, dosageForm: 'tablets', image: '/images/home/product-citramon-darnytsia.png' },
   { name: 'Ібупрофен-Дарниця №20', description: 'Ібупрофен · 200 мг · 20 табл.', price: 79, stock: 18, activeIngredient: 'Ібупрофен', dosage: '200 мг', packSize: 20, dosageForm: 'tablets', image: '/images/home/product-ibuprofen-darnytsia.png' },
   { name: 'Ревіт драже №100', description: 'Полівітаміни · 100 драже', price: 89, stock: 12, packSize: 100, dosageForm: 'dragees', image: '/images/catalog/revit.png' },
+  { name: 'Азитроміцин-Дарниця 500 мг №3', description: 'Азитроміцин · 500 мг · 3 табл.', price: 145, stock: 10, activeIngredient: 'Азитроміцин', dosage: '500 мг', packSize: 3, dosageForm: 'tablets', requiresPrescription: true, image: '/images/catalog/azithromycin-darnytsia.png' },
   { name: 'Амоксицилін 500 мг №10', description: 'Амоксицилін · 500 мг · 10 капс.', price: 120, stock: 10, activeIngredient: 'Амоксицилін', dosage: '500 мг', packSize: 10, dosageForm: 'capsules', requiresPrescription: true, image: '/images/catalog/amoxicillin.png' },
   { name: 'Бісакодил-Дарниця 5 мг №30', description: 'Бісакодил · 5 мг · 30 табл.', price: 129, stock: 16, activeIngredient: 'Бісакодил', dosage: '5 мг', packSize: 30, dosageForm: 'tablets', image: '/images/catalog/bisacodyl.jpeg' },
   { name: 'Нурофен 200 мг №24', description: '200 мг · 24 табл.', price: 145, stock: 24, activeIngredient: 'Ібупрофен', dosage: '200 мг', packSize: 24, dosageForm: 'tablets', requiresPrescription: false, image: '/images/home/product-nurofen-200.png' },

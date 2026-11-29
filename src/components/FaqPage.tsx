@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './FaqPage.module.css';
+import { InformationCta } from './InformationPage';
 
 const questions = [
   { question: 'Як оформити замовлення?', answer: 'Знайдіть потрібні товари й додайте їх до кошика. Перейдіть до оформлення, заповніть контактні дані, оберіть спосіб отримання та оплати й підтвердьте замовлення.' },
@@ -20,7 +21,7 @@ function FaqItem({ question, answer, initiallyOpen }: { question: string; answer
   return <section className={styles.item}>
     <h2><button className={styles.toggle} type="button" id={id + '-toggle'} aria-expanded={open} aria-controls={id + '-answer'} onClick={() => setOpen(value => !value)}>
       <span className={styles.question}>{question}</span>
-      <span className={styles.action} aria-hidden="true">{open ? 'Згорнути' : 'Розгорнути'}<Image src={'/images/faq/chevron-' + (open ? 'up' : 'down') + '.svg'} alt="" width={16} height={16} /></span>
+      <span className={styles.action} aria-hidden="true">{open ? 'Згорнути' : 'Розгорнути'}<Image className={styles.desktopChevron} src={'/images/faq/chevron-' + (open ? 'up' : 'down') + '.svg'} alt="" width={16} height={16} /><Image className={styles.mobileChevron} src="/images/faq/mobile-chevron.png" alt="" width={24} height={24} /></span>
     </button></h2>
     <div id={id + '-answer'} role="region" aria-labelledby={id + '-toggle'} hidden={!open} className={styles.answer}><p>{answer}</p></div>
   </section>;
@@ -33,5 +34,6 @@ export function FaqPage() {
       <h1>Часті запитання</h1><p>Відповіді на запитання про замовлення, рецепти, отримання та оплату.</p>
     </header>
     <div className={styles.questions}>{questions.map((item, index) => <FaqItem key={item.question} {...item} initiallyOpen={index === 0} />)}</div>
+    <InformationCta icon="/images/information/help.png" title="Потрібна допомога?" href="/contacts" label="Контакти">Зв’яжіться з нами — контакти й графік роботи є на сторінці «Контакти».</InformationCta>
   </div>;
 }
