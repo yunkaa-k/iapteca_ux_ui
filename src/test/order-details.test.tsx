@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrderDetails } from '@/components/OrderDetails';
 import { AccountOrders, type AccountOrder } from '@/components/AccountOrders';
-const navigation = vi.hoisted(() => ({ refresh: vi.fn() }));
+const navigation = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => navigation }));
 vi.mock('@/lib/useHydrated', () => ({ useHydrated: () => true }));
 const order: AccountOrder = { _id: 'a'.repeat(24), user: 'owner', status: 'PENDING', createdAt: '2026-11-23T12:00:00Z', total: 249, items: [{ _id: 'kit', kind: 'bundle', name: 'Тестова аптечка', description: 'Демонстраційний набір', category: 'Тест', manufacturer: 'Тест', price: 249, stock: 2, quantity: 1 }], checkout: { contact: { name: 'Тестовий покупець', phone: '+380670000000' }, delivery: { method: 'pickup', pharmacyName: 'Тестова аптека', address: 'Тестова, 1', fee: 0 }, payment: 'on-receipt' } };

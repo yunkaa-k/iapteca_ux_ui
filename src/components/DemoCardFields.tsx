@@ -4,9 +4,9 @@ import { Input } from '@/components/ui/input';
 import type { DemoCard } from '@/lib/demo-payment';
 import styles from './Checkout.module.css';
 
-export function DemoCardFields({ value, onChange, errors, disabled }: {
+export function DemoCardFields({ value, onChange, errors, disabled, embedded = false }: {
   value: DemoCard; onChange: (value: DemoCard) => void;
-  errors: Partial<Record<keyof DemoCard, string>>; disabled: boolean;
+  errors: Partial<Record<keyof DemoCard, string>>; disabled: boolean; embedded?: boolean;
 }) {
   const id = useId();
   function field(key: keyof DemoCard, label: string, placeholder: string, length: number) {
@@ -20,7 +20,7 @@ export function DemoCardFields({ value, onChange, errors, disabled }: {
         onChange({ ...value, [key]: formatted });
       }} /><span id={id + key + '-error'} className={styles.fieldError}>{errors[key] || ''}</span></div>;
   }
-  return <section className={styles.card} aria-labelledby={id + '-title'}>
+  return <section className={embedded ? styles.cardFields : styles.card} aria-labelledby={id + '-title'}>
     <h2 id={id + '-title'}>Оплата карткою</h2>
     {field('number', 'Номер картки *', '0000 0000 0000 0000', 19)}
     <div className={styles.twoColumns}>{field('expiry', 'Термін дії *', 'ММ / РР', 7)}{field('cvv', 'CVV / CVC *', 'CVV', 3)}</div>

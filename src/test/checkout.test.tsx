@@ -11,6 +11,9 @@ import { parseCheckout, validateCheckout, emptyCheckout } from '@/lib/checkout';
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => navigation }));
 vi.mock('@/lib/useHydrated', () => ({ useHydrated: () => true }));
+// Component tests isolate receipt loading; the real server refresh is covered
+// in order-receipt.test.tsx and receipt-api.test.ts.
+vi.mock('@/lib/useOrderReceipt', () => ({ useOrderReceipt: (id: string) => ({ receipt: useCheckoutStore(state => state.receipts[id]), loading: false }) }));
 const item: CartItem = { _id: 'medicine', name: 'Тестовий препарат', description: '20 табл.', manufacturer: 'Demo', category: 'Demo', stock: 5, price: 25, quantity: 1, requiresPrescription: false };
 beforeEach(() => { vi.clearAllMocks(); useCartStore.setState({ items: [item] }); useAuthStore.setState({ user: null, isLoading: false }); usePrescriptionStore.getState().clear(); useCheckoutStore.setState({ drafts: {}, attempts: {}, receipts: {} }); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -115,17 +118,18 @@ describe('checkout and receipt', () => {
     expect(keys.every(key => key)).toBe(true);
     expect(new Set(keys).size).toBe(2);
   });
-  it('allows pickup for a mixed basket without depending on product names', () => {
+  it('blocks pickup for the fixed Nurofen and travel kit combination', () => {
     useCartStore.setState({ items: [
       { ...item, name: 'Нурофен 200 мг №24', price: 145 },
       { ...item, _id: 'travel-kit', kind: 'bundle', slug: 'travel', name: 'Аптечка «Для подорожі»', price: 249 },
     ] });
     render(<CheckoutContent />);
-    pickup();
-    expect(screen.getByRole('button', { name: 'Обрати iApteca · Центр' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryByRole('heading', { name: 'Немає аптеки з усіма товарами' })).not.toBeInTheDocument();
+    contacts();
+    fireEvent.click(screen.getByRole('radio', { name: /^Самовивіз з аптеки/ }));
+    expect(screen.queryByRole('button', { name: 'Обрати iApteca · Центр' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Немає аптеки з усіма товарами' })).toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Ваше замовлення' })).toHaveTextContent('394 грн');
-    expect(screen.getByRole('button', { name: 'Підтвердити замовлення' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Підтвердити замовлення' })).toBeDisabled();
   });
   it('offers courier delivery in the explicit pickup-unavailable preview without losing contact details', () => {
     vi.stubGlobal('fetch', vi.fn());

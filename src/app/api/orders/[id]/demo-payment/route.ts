@@ -1,19 +1,15 @@
 import { isSameOriginRequest } from '@/lib/requestOrigin';
-import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { getAuthUser } from '@/lib/auth';
+import { orderAccess } from '@/lib/order-access';
 import { connectDB, OrderModel } from '@/lib/db';
 
 // Local simulation only: no card details and no payment provider are involved.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Недозволений запит.' }, { status: 403 });
-  const user = await getAuthUser();
-  const token = req.headers.get('authorization')?.replace(/^Bearer /, '');
-  const guest = token && /^[a-f0-9]{64}$/.test(token) ? { user: { $exists: false }, guestPaymentTokenHash: createHash('sha256').update(token).digest('hex') } : undefined;
-  if (!user && !guest) return NextResponse.json({ error: 'Потрібен доступ до цього замовлення.' }, { status: 401 });
   const { id } = await params;
   if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: 'Замовлення недоступне.' }, { status: 404 });
-  const access = user && guest ? { $or: [{ user: user._id }, guest] } : user ? { user: user._id } : guest!;
+  const access = await orderAccess(req, id);
+  if (!access) return NextResponse.json({ error: 'Потрібен доступ до цього замовлення.' }, { status: 401 });
   let outcome: unknown;
   try { outcome = (await req.json())?.outcome; } catch { return NextResponse.json({ error: 'Підтвердьте дані повторної оплати.' }, { status: 400 }); }
   if (outcome !== 'success' && outcome !== 'failure') return NextResponse.json({ error: 'Підтвердьте дані повторної оплати.' }, { status: 400 });

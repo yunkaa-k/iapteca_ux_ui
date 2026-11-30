@@ -12,11 +12,12 @@ import { emptyCheckout, type CheckoutDetails } from '@/lib/checkout';
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => navigation }));
 vi.mock('@/lib/useHydrated', () => ({ useHydrated: () => true }));
+vi.mock('@/lib/useOrderReceipt', () => ({ useOrderReceipt: (id: string) => ({ receipt: useCheckoutStore(state => state.receipts[id]), loading: false }) }));
 const item: CartItem = { _id: 'product', name: 'Тестовий товар', description: '20 табл.', category: 'Test', manufacturer: 'Test', image: '/images/home/product-nurofen-200.png', price: 25, stock: 10, quantity: 2, requiresPrescription: false };
 const checkout: CheckoutDetails = { contact: { name: 'Тестовий покупець', phone: '+380670000000' }, delivery: { method: 'pickup', pharmacyId: 'center', pharmacyName: 'iApteca · Центр', fee: 0 }, payment: 'online', paymentMode: 'demo', demoPaymentStatus: 'failed' };
 const id = 'a'.repeat(24);
 function receipt() {
-  useCheckoutStore.setState({ receipts: { [id]: { id, createdAt: '2026-11-22', items: [item], total: 50, checkout, guestPaymentToken: 'guest-token' } } });
+  useCheckoutStore.setState({ receipts: { [id]: { id, status: 'PENDING', createdAt: '2026-11-22', items: [item], total: 50, checkout, guestPaymentToken: 'guest-token' } } });
 }
 function card() {
   fireEvent.change(screen.getByLabelText('Номер картки *'), { target: { value: '4242424242424242' } });
@@ -81,21 +82,24 @@ describe('mobile checkout and payment screens', () => {
     expect(fetch).not.toHaveBeenCalled();
     result.unmount();
     render(await CheckoutPage({ searchParams: Promise.resolve({ order: id }) }));
-    card(); fireEvent.click(screen.getByRole('button', { name: 'Підтвердити оплату' }));
+    card(); fireEvent.click(screen.getByRole('button', { name: 'Підтвердити замовлення' }));
     expect(screen.getByRole('heading', { name: 'Обробляємо оплату' })).toBeInTheDocument();
-    expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/orders/${id}/demo-payment`, expect.objectContaining({ method: 'POST', body: '{"outcome":"success"}' }));
-    await act(async () => finish({ ok: true, json: async () => ({ checkout: { ...checkout, demoPaymentStatus: 'paid' } }) } as Response));
-    expect(await screen.findByRole('heading', { name: 'Замовлення оформлено та оплачено!' })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/orders/${id}/checkout`, expect.objectContaining({ method: 'POST' }));
+    expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string).checkout.demoPaymentOutcome).toBe('success');
+    await act(async () => finish({ ok: true, json: async () => ({ ...useCheckoutStore.getState().receipts[id], checkout: { ...checkout, demoPaymentStatus: 'paid' } }) } as Response));
+    await waitFor(() => expect(navigation.push).toHaveBeenLastCalledWith('/order/result?order=' + id));
     expect(useCheckoutStore.getState().receipts[id].total).toBe(50);
     expect(useCheckoutStore.getState().receipts[id].items).toHaveLength(1);
   });
 
-  it('returns to a saved order review even when the cart is empty', async () => {
+  it('returns to the complete editable form even when the cart is empty', async () => {
     receipt(); useCartStore.setState({ items: [] });
     render(await CheckoutPage({ searchParams: Promise.resolve({ order: id }) }));
-    expect(screen.getByRole('heading', { name: 'Оплата замовлення' })).toBeInTheDocument();
-    expect(screen.getByRole('form', { name: 'Повторна оплата' })).toBeInTheDocument();
-    expect(screen.getByText('Тестовий покупець')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Оформлення замовлення' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Спосіб отримання' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Ім’я та прізвище *')).toHaveValue('Тестовий покупець');
+    fireEvent.change(screen.getByLabelText('Ім’я та прізвище *'), { target: { value: 'Інший покупець' } });
+    expect(screen.getByLabelText('Номер телефону *')).toHaveValue('+380670000000');
     expect(screen.queryByRole('heading', { name: 'Кошик порожній' })).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });

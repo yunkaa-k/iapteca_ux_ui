@@ -7,6 +7,22 @@ import { inventoryLines } from '@/lib/bundles';
 import { canCancelOrder } from '@/lib/order-display';
 import type { OrderItem } from '@/lib/types';
 import { logger } from '@/lib/logger';
+import { orderAccess } from '@/lib/order-access';
+import { orderReceipt } from '@/lib/order-receipt';
+
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[a-f0-9]{24}$/i.test(id)) return NextResponse.json({ error: 'Замовлення недоступне.' }, { status: 404 });
+  const access = await orderAccess(req, id);
+  if (!access) return NextResponse.json({ error: 'Увійдіть в акаунт, щоб переглянути замовлення.' }, { status: 401 });
+  try {
+    await connectDB();
+    const order = await OrderModel.findOne({ _id: id, ...access }).lean();
+    const receipt = order ? await orderReceipt(order) : undefined;
+    return receipt ? NextResponse.json(receipt, { headers: { 'Cache-Control': 'private, no-store' } })
+      : NextResponse.json({ error: 'Замовлення недоступне.' }, { status: 404 });
+  } catch { return NextResponse.json({ error: 'Не вдалося завантажити замовлення. Спробуйте ще раз.' }, { status: 503 }); }
+}
 
 class OrderActionError extends Error {
   constructor(message: string, readonly status: number) { super(message); }

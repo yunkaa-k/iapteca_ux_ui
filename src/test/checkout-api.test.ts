@@ -61,6 +61,8 @@ describe('checkout orders API', () => {
     const data = await response.json();
     expect(response.status).toBe(200);
     expect(data.guestPaymentToken).toMatch(/^[a-f0-9]{64}$/);
+    expect(response.headers.get('set-cookie')).toContain('HttpOnly');
+    expect(response.headers.get('set-cookie')).toContain('SameSite=strict');
     expect(data.guestPaymentTokenHash).toBeUndefined();
     const saved = mocks.create.mock.calls[0][0][0];
     expect(saved.guestPaymentTokenHash).toMatch(/^[a-f0-9]{64}$/);
@@ -133,7 +135,7 @@ describe('checkout orders API', () => {
     expect(mocks.findOrder).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
   });
-  it('permits both pickup and courier for the same mixed basket when stock is available', async () => {
+  it('rejects pickup but permits courier for the fixed mixed basket despite global stock', async () => {
     mocks.findBundle.mockReturnValue({
       session: async () => ({
         slug: 'travel', price: 249, components: [{ medication: 'kit-component', quantity: 1 }],
@@ -144,14 +146,14 @@ describe('checkout orders API', () => {
       : { stock: 4 });
     const items = [{ medication: 'med', quantity: 1 }, { medication: 'travel-kit', kind: 'bundle', quantity: 1 }];
     const pickup = await POST(request({ items, checkout: { ...checkout, receiving: 'pickup', pharmacyId: 'center' } }));
-    expect(pickup.status).toBe(200);
-    expect(await pickup.json()).toMatchObject({ subtotal: 394, total: 394, checkout: { delivery: { method: 'pickup', pharmacyId: 'center' } } });
-    expect(mocks.session.abortTransaction).not.toHaveBeenCalled();
-    expect(mocks.session.commitTransaction).toHaveBeenCalledOnce();
+    expect(pickup.status).toBe(400);
+    expect(await pickup.json()).toMatchObject({ error: 'Немає аптеки з усіма товарами. Оберіть доставку або змініть склад кошика.' });
+    expect(mocks.session.abortTransaction).toHaveBeenCalledOnce();
+    expect(mocks.session.commitTransaction).not.toHaveBeenCalled();
 
     const courier = await POST(request({ items }));
     expect(courier.status).toBe(200);
     expect(await courier.json()).toMatchObject({ subtotal: 394, total: 453, checkout: { delivery: { method: 'courier' } } });
-    expect(mocks.session.commitTransaction).toHaveBeenCalledTimes(2);
+    expect(mocks.session.commitTransaction).toHaveBeenCalledOnce();
   });
 });

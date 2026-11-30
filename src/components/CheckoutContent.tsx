@@ -9,7 +9,8 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { useHydrated } from '@/lib/useHydrated';
 import { prescriptionFor, prescriptionsApproved, usePrescriptionStore } from '@/lib/store/prescriptionStore';
 import { requestStatus, usePrescriptionRequestStore } from '@/lib/store/prescriptionRequestStore';
-import { useCheckoutStore } from '@/lib/store/checkoutStore';
+import { useCheckoutStore, type OrderReceipt } from '@/lib/store/checkoutStore';
+import { hasCommonPickupPharmacy } from '@/lib/pickup-availability';
 import { checkoutDetails, DEMO_PHARMACIES, emptyCheckout, validateCheckout, type CheckoutForm } from '@/lib/checkout';
 import { money } from '@/lib/product';
 import { COURIER_DELIVERY_FEE } from '@/lib/delivery';
@@ -27,21 +28,25 @@ function summaryQuantity(item: CartItem) {
   return `${item.quantity} ${form === 'one' ? labels.one : form === 'few' ? labels.few : labels.many} · ${money(item.price * item.quantity)}`;
 }
 
-export function CheckoutContent({ requestId, pickupUnavailablePreview = false }: { requestId?: string; pickupUnavailablePreview?: boolean }) {
+export function CheckoutContent({ requestId, pickupUnavailablePreview = false, savedOrder }: { requestId?: string; pickupUnavailablePreview?: boolean; savedOrder?: OrderReceipt }) {
   const cartItems = useCartStore(state => state.items);
   const { user, isLoading: authLoading } = useAuthStore();
   const requests = usePrescriptionRequestStore();
   const request = requests.requests.find(r => r.id === requestId && r.ownerId === user?._id && r.state === 'active');
-  const items = request ? request.items : requestId ? [] : cartItems;
+  const items = savedOrder ? savedOrder.items : request ? request.items : requestId ? [] : cartItems;
   const prescriptions = usePrescriptionStore(state => state.entries);
-  const approved = request ? requestStatus(request) === 'approved' : prescriptionsApproved(items, prescriptions);
+  const approved = !!savedOrder || (request ? requestStatus(request) === 'approved' : prescriptionsApproved(items, prescriptions));
   const requiresPrescription = items.some(item => item.requiresPrescription);
   const prescriptionFiles = [...new Set(items.filter(item => item.requiresPrescription)
     .map(item => prescriptionFor(item, request?.entries ?? prescriptions)?.fileName)
     .filter(Boolean))];
-  const key = requestId ? 'request:' + requestId : 'cart:' + JSON.stringify(items.map(i => [i._id, i.quantity, i.price]));
+  const key = savedOrder ? 'order:' + savedOrder.id : requestId ? 'request:' + requestId : 'cart:' + JSON.stringify(items.map(i => [i._id, i.quantity, i.price]));
   const { drafts, update, getAttemptId, saveReceipt } = useCheckoutStore();
-  const draft = drafts[key] || emptyCheckout;
+  const previous = savedOrder?.checkout;
+  const draft = drafts[key] || (previous ? {
+    ...emptyCheckout, ...previous.contact, email: previous.contact.email || '', receiving: previous.delivery.method,
+    pharmacyId: previous.delivery.pharmacyId || '', city: previous.delivery.city || '', address: previous.delivery.method === 'courier' ? previous.delivery.address || '' : '', payment: previous.payment,
+  } : emptyCheckout);
   const form: CheckoutForm = draft.payment === 'online-after-confirmation' ? { ...draft, payment: 'online' } : draft;
   const [touched, setTouched] = useState<Partial<Record<keyof CheckoutForm, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -66,7 +71,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const deliveryFee = form.receiving === 'courier' ? COURIER_DELIVERY_FEE : 0;
   const pharmacy = DEMO_PHARMACIES.find(p => p.id === form.pharmacyId);
-  const pickupUnavailable = form.receiving !== 'courier' && pickupUnavailablePreview;
+  const pickupUnavailable = form.receiving !== 'courier' && (pickupUnavailablePreview || !hasCommonPickupPharmacy(items));
   const cartPath = request ? '/profile?tab=orders&request=' + request.id : '/cart';
   const started = Object.values(form).some(Boolean);
   useEffect(() => {
@@ -83,7 +88,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
     }
   }, [form.receiving]);
 
-  function patch(change: Partial<CheckoutForm>) { update(key, change); }
+  function patch(change: Partial<CheckoutForm>) { update(key, { ...form, ...change }); }
   async function handleOrder(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (submitting.current || pickupUnavailable) return;
@@ -99,6 +104,19 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
     submitting.current = true; setPending(true);
     try {
       const outcome = form.payment === 'online' ? demoPaymentOutcome(card.number) : undefined;
+      if (savedOrder) {
+        const response = await fetch('/api/orders/' + encodeURIComponent(savedOrder.id) + '/checkout', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', ...(savedOrder.guestPaymentToken ? { Authorization: 'Bearer ' + savedOrder.guestPaymentToken } : {}) },
+          body: JSON.stringify({ checkout: { ...form, ...(outcome ? { demoPaymentOutcome: outcome } : {}) } }),
+        });
+        const data = await response.json();
+        if (!response.ok) { setError(data.error || 'Не вдалося оновити замовлення.'); return; }
+        if (data.id !== savedOrder.id) throw new Error('Unexpected order');
+        saveReceipt(key, { ...data, guestPaymentToken: savedOrder.guestPaymentToken });
+        setCard(emptyDemoCard); setCompleted(true);
+        router.push('/order/result?order=' + encodeURIComponent(savedOrder.id));
+        return;
+      }
       const orderItems = items.map(i => ({ medication: i._id, ...(i.kind === 'bundle' ? { kind: 'bundle' } : {}), quantity: i.quantity }));
       const payload = JSON.stringify({ items: orderItems, checkout: { ...form, ...(outcome ? { demoPaymentOutcome: outcome } : {}) } });
       const attemptId = getAttemptId(key, JSON.stringify({ items: orderItems, checkout: checkoutDetails(form, outcome) }));
@@ -115,7 +133,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
         const saved = data.items?.find((line: { medication: string }) => line.medication === item._id);
         return { ...item, price: typeof saved?.price === 'number' ? saved.price : item.price, quantity: saved?.quantity || item.quantity };
       });
-      saveReceipt(key, { id: data._id, createdAt: data.createdAt || new Date().toISOString(), ownerId: user?._id, ...(typeof data.guestPaymentToken === 'string' ? { guestPaymentToken: data.guestPaymentToken } : {}), items: receiptItems, total: typeof data.total === 'number' ? data.total : subtotal + deliveryFee, checkout: data.checkout || checkoutDetails(form, outcome) });
+      saveReceipt(key, { id: data._id, status: data.status || 'PENDING', createdAt: data.createdAt || new Date().toISOString(), ownerId: user?._id, ...(typeof data.guestPaymentToken === 'string' ? { guestPaymentToken: data.guestPaymentToken } : {}), items: receiptItems, total: typeof data.total === 'number' ? data.total : subtotal + deliveryFee, checkout: data.checkout || checkoutDetails(form, outcome) });
       setCard(emptyDemoCard);
       if (request && user) requests.complete(request.id, user._id, data._id);
       for (const item of items) {
@@ -192,8 +210,8 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
           </div>}
           {submitted && errors.receiving && <p className={styles.fieldError}>{errors.receiving}</p>}
         </fieldset>
-        <fieldset className={styles.card}><legend>Спосіб оплати</legend><div className={styles.twoColumns} id="checkout-payment">{([{ id: 'on-receipt', title: 'При отриманні', caption: 'Оплата під час отримання замовлення' }, { id: 'online', title: 'Онлайн', caption: 'Оплата банківською карткою' }] as const).map(option => <label className={styles.choice} key={option.id}><span><input type="radio" name="payment" value={option.id} checked={form.payment === option.id} disabled={pending} onChange={() => { patch({ payment: option.id }); setCard(emptyDemoCard); }} />{option.title}</span><small>{option.caption}</small></label>)}</div>{submitted && errors.payment && <p className={styles.fieldError}>{errors.payment}</p>}</fieldset>
-        {form.payment === 'online' && <DemoCardFields value={card} onChange={setCard} errors={submitted ? cardErrors : {}} disabled={pending} />}
+        <fieldset className={styles.card}><legend>Спосіб оплати</legend><div className={styles.twoColumns} id="checkout-payment">{([{ id: 'on-receipt', title: 'При отриманні', caption: 'Оплата під час отримання замовлення' }, { id: 'online', title: 'Онлайн', caption: 'Оплата банківською карткою' }] as const).map(option => <label className={styles.choice} key={option.id}><span><input type="radio" name="payment" value={option.id} checked={form.payment === option.id} disabled={pending} onChange={() => { patch({ payment: option.id }); setCard(emptyDemoCard); }} />{option.title}</span><small>{option.caption}</small></label>)}</div>{submitted && errors.payment && <p className={styles.fieldError}>{errors.payment}</p>}{isMobile && form.payment === 'online' && <DemoCardFields embedded value={card} onChange={setCard} errors={submitted ? cardErrors : {}} disabled={pending} />}</fieldset>
+        {!isMobile && form.payment === 'online' && <DemoCardFields value={card} onChange={setCard} errors={submitted ? cardErrors : {}} disabled={pending} />}
         {!requiresPrescription && <aside className={styles.otcNotice}><strong>Поточні товари не потребують рецепта</strong><p>Для рецептурних препаратів перед оформленням потрібні фото або скан рецепта та попередня перевірка фармацевтом.</p></aside>}
       </div>
       <aside className={styles.summary} aria-label="Ваше замовлення">
@@ -204,11 +222,11 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false }:
         </li>)}</ul>
         <dl>{items.map(item => <div className={styles.desktopSummaryItem} key={item._id}><dt>{item.name} × {item.quantity}</dt><dd>{money(item.price * item.quantity)}</dd></div>)}
           <div className={styles.divider}><dt>Товари</dt><dd>{money(subtotal)}</dd></div>
-          <div><dt>Отримання</dt><dd>{pickupUnavailable ? 'Недоступно' : deliveryFee ? money(deliveryFee) : 'Безкоштовно'}</dd></div>
+          <div><dt>Отримання</dt><dd>{deliveryFee ? money(deliveryFee) : 'Безкоштовно'}</dd></div>
         </dl>
         <div className={styles.total}><span>До сплати</span><strong>{money(subtotal + deliveryFee)}</strong></div>
         <button className={styles.primary} type="submit" disabled={pending || !started || pickupUnavailable}>{pending ? 'Оформлюємо замовлення…' : 'Підтвердити замовлення'}</button>
-        <p>{pickupUnavailable ? 'Оберіть доставку або поверніться до кошика, щоб змінити товари.' : 'Перевірте контактні дані та місце отримання перед підтвердженням.'}</p>
+        <p>Перевірте контактні дані та місце отримання перед підтвердженням.</p>
       </aside>
     </form>
     <MobilePanel open={pharmacyOpen && isMobile} onOpenChange={setPharmacyOpen} title="Аптека для самовивозу" closeAtEnd>

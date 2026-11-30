@@ -102,6 +102,8 @@
   .layout { gap: 24px; }
   .sections { gap: 24px; }
   .card, .summary { padding: 16px; }
+  .cardFields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .cardFields h2 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
   .twoColumns, .addressColumns { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .input { font-size: 16px; }
   .choice { min-height: 74px; }
@@ -136,7 +138,12 @@
   .summary p { margin: 0; font-size: 12px; line-height: 16px; }
   .total { margin: 0; }
   .total span { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--iapteca-heading); }
-  .noPharmacy { padding: 16px; }
+  .noPharmacy { padding: 16px; background: var(--secondary); border-radius: 16px; gap: 8px; }
+  .noPharmacy h2 { font-size: 16px; line-height: 24px; }
+  .noPharmacy p { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .noPharmacy > div { gap: 8px; }
+  .noPharmacy > div > * { min-height: 48px; }
+  .summary .primary:disabled { background: #80AAE5; color: white; }
   .noPharmacy > div > * { width: 100%; }
   .errorCard { padding: 24px 16px; }
   .recoveryActions { flex-direction: column; }

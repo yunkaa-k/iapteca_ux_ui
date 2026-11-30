@@ -4,6 +4,7 @@ import type { CartItem } from './cartStore';
 import { emptyCheckout, type CheckoutDetails, type CheckoutForm } from '../checkout';
 
 export interface OrderReceipt {
+  status?: import('../types').OrderStatus;
   id: string; createdAt: string; ownerId?: string; guestPaymentToken?: string; items: CartItem[]; total: number; checkout: CheckoutDetails;
 }
 interface CheckoutState {

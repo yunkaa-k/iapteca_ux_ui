@@ -7,6 +7,8 @@ import { logger } from '@/lib/logger';
 import type { Order, OrderItem } from '@/lib/types';
 import { parseCheckout } from '@/lib/checkout';
 import { createHash, randomBytes } from 'node:crypto';
+import { guestOrderCookie } from '@/lib/order-access';
+import { hasCommonPickupPharmacy } from '@/lib/pickup-availability';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
@@ -14,7 +16,12 @@ function orderResponse(order: Order & { toObject?: () => Order }, guestPaymentTo
   const publicOrder = typeof order.toObject === 'function' ? order.toObject() : { ...order };
   delete publicOrder.guestPaymentTokenHash;
   delete publicOrder.submissionHash;
-  return NextResponse.json({ ...publicOrder, ...(guestPaymentToken ? { guestPaymentToken } : {}) });
+  const response = NextResponse.json({ ...publicOrder, ...(guestPaymentToken ? { guestPaymentToken } : {}) });
+  if (guestPaymentToken) response.cookies.set(guestOrderCookie(order._id.toString()), guestPaymentToken, {
+    httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production',
+    path: '/api/orders/' + order._id.toString(), maxAge: 60 * 60 * 24 * 30,
+  });
+  return response;
 }
 
 export async function GET(req: Request) {
@@ -58,7 +65,7 @@ export async function POST(req: Request) {
   const orderId = submissionKey ? sha256('order:' + submissionKey).slice(0, 24) : undefined;
   const submissionHash = submissionKey ? sha256(JSON.stringify([submissionKey, orderedQuantities, parsed.details])) : undefined;
   await connectDB();
-  const guestPaymentToken = !user && parsed.details?.payment === 'online'
+  const guestPaymentToken = !user && parsed.details
     ? submissionKey ? sha256('guest-payment:' + submissionKey) : randomBytes(32).toString('hex')
     : undefined;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -107,10 +114,11 @@ export async function POST(req: Request) {
         if (!med) throw new Error('Недостатньо товару. Оновіть кошик і спробуйте ще раз.');
         if (!user && med.requiresPrescription === true) throw new Error('Для рецептурних препаратів увійдіть і збережіть заявку на перевірку рецепта.');
         if (!Number.isFinite(med.price) || med.price < 0) throw new Error('Не вдалося перевірити ціну товару.');
-        items.push({ medication, quantity, price: med.price });
+        items.push({ medication, quantity, price: med.price, name: med.name, description: med.description, image: med.image });
         subtotal += Math.round(med.price * 100) * quantity;
       }
       subtotal /= 100;
+      if (parsed.details?.delivery.method === 'pickup' && !hasCommonPickupPharmacy(items)) throw new Error('Немає аптеки з усіма товарами. Оберіть доставку або змініть склад кошика.');
       const total = subtotal + (parsed.details?.delivery.fee || 0);
       const [order] = await OrderModel.create([{ ...(orderId ? { _id: orderId, submissionHash } : {}), ...(user ? { user: user._id } : {}), ...(guestPaymentToken ? { guestPaymentTokenHash: sha256(guestPaymentToken) } : {}), items, subtotal, total, ...(parsed.details ? { checkout: parsed.details } : {}), status: 'PENDING' }], { session });
       committing = true;
@@ -127,6 +135,7 @@ export async function POST(req: Request) {
       }
       logger.error('order.creation_failed', { error_name: err.name });
       const publicMessages = [
+        'Немає аптеки з усіма товарами. Оберіть доставку або змініть склад кошика.',
         'Недостатньо товару. Оновіть кошик і спробуйте ще раз.',
         'Для рецептурних препаратів увійдіть і збережіть заявку на перевірку рецепта.',
         'Не вдалося перевірити ціну товару.',
