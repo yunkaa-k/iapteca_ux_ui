@@ -24,6 +24,28 @@ function contacts() {
 function pickup() { contacts(); fireEvent.click(screen.getByRole('button', { name: 'Обрати iApteca · Центр' })); fireEvent.click(screen.getByRole('radio', { name: /^При отриманні/ })); }
 
 describe('checkout and receipt', () => {
+  it('selects and changes pickup through desktop map markers without separate action buttons', () => {
+    render(<CheckoutContent />);
+    expect(screen.queryByRole('button', { name: 'Обрати аптеку на мапі' })).not.toBeInTheDocument();
+    const center = screen.getByRole('button', { name: 'Обрати iApteca · Центр' });
+    fireEvent.click(center);
+    expect(center).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('iApteca · Центр, вул. Центральна, 12')).toBeInTheDocument();
+    const other = screen.getByRole('button', { name: 'Обрати iApteca · Культури' });
+    fireEvent.click(other);
+    expect(other).toHaveAttribute('aria-pressed', 'true');
+    expect(center).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Змінити аптеку' })).not.toBeInTheDocument();
+  });
+  it('focuses the desktop map marker when pharmacy validation fails', () => {
+    render(<CheckoutContent />); contacts();
+    fireEvent.click(screen.getByRole('radio', { name: /^Самовивіз з аптеки/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^При отриманні/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Підтвердити замовлення' }));
+    expect(screen.getByText('Оберіть аптеку для самовивозу.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Обрати iApteca · Центр' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Обрати аптеку на мапі' })).not.toBeInTheDocument();
+  });
   it('allows omitted or whitespace-only optional email but validates a supplied address', () => {
     const valid = { ...emptyCheckout, name: 'Тестовий покупець', phone: '+380670000000', receiving: 'pickup' as const, pharmacyId: 'center', payment: 'on-receipt' as const };
     expect(validateCheckout(valid)).toEqual({});

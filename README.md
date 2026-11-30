@@ -1,6 +1,6 @@
 # iApteca
 
-iApteca — учебный проект интернет-аптеки на Next.js, React, TypeScript и MongoDB. Приложение запускается непосредственно в Windows; Docker Compose используется только для локальной MongoDB.
+iApteca — учебный проект интернет-аптеки на Next.js, React, TypeScript и MongoDB. Для разработки приложение запускается в Windows, MongoDB — в Docker. Docker Compose также поддерживает запуск собранного приложения вместе с базой.
 
 ## Требования
 
@@ -20,6 +20,23 @@ iApteca — учебный проект интернет-аптеки на Next.
 6. Запустите приложение: `pnpm dev` и откройте <http://localhost:3000>.
 
 Подробная инструкция, Replica Set, транзакции, остановка и backup описаны в [`docs/local-development.md`](docs/local-development.md).
+
+### Приложение и MongoDB в Docker
+
+С существующими `.env.local` и `.local/mongo-keyfile`:
+
+```powershell
+docker compose --env-file .env.local config --quiet
+docker compose --env-file .env.local up -d --build
+```
+
+Откройте <http://localhost:3000>. Если `pnpm dev` уже занимает этот порт, сначала остановите его либо задайте `$env:APP_PORT = '3001'` и откройте <http://localhost:3001>.
+
+Образ содержит production-сборку; после изменения кода повторите команду с `--build`. Приложение ожидает `healthy` MongoDB и использует существующий volume `iapteca_ux_ui_mongo_data`. Для остановки без удаления данных: `docker compose --env-file .env.local stop`.
+
+Это локальный контейнерный запуск. Для публичного сервера потребуется HTTPS; production cookies используют `Secure`. Подробности подключения и ограничений — в [инструкции](docs/local-development.md#приложение-в-docker).
+
+Для закрытого тестирования на **TrueNAS SCALE 24.10+** используйте отдельный `compose.truenas.yml` с образом из Docker Hub, именованными volumes и тестовыми переменными прямо в YAML. Установка через Apps и ограничения описаны в [docs/truenas-deployment.md](docs/truenas-deployment.md).
 
 Мобильные макеты, объём адаптации и проверка на компьютере/телефоне описаны в [`docs/mobile-development.md`](docs/mobile-development.md).
 

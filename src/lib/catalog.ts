@@ -9,6 +9,21 @@ export const dosageForms = [
 
 // Facet options follow Screens; full combination strengths remain product facts.
 export const catalogDosages = ['200 мг', '400 мг', '500 мг', '5 мг', '60 мг'] as const;
+export const catalogSortOptions = [
+  { value: 'popular', label: 'За популярністю' },
+  { value: 'price_asc', label: 'Спочатку дешевші' },
+  { value: 'price_desc', label: 'Спочатку дорожчі' },
+] as const;
+export function catalogSortValue(value: string | null) {
+  return value === 'price_asc' || value === 'price_desc' || value === 'newest' ? value : 'popular';
+}
+// Editorial popularity from the approved catalogue design, not sales analytics.
+export const catalogPopularityOrder = [
+  'Нурофен 200 мг №24', 'Ібупрофен-Дарниця №20', 'Парацетамол 500 мг №10',
+  'Цитрамон-Дарниця №10', 'Валідол-Дарниця 60 мг №10', 'Ревіт драже №100',
+  'Амоксицилін 500 мг №10', 'Бісакодил-Дарниця 5 мг №30', 'Нурофен Форте №12',
+  'Метилурацил з мірамістином 30 г', 'Ібупрофен 400 мг №20',
+] as const;
 export const catalogCategoryOrder = ['Застуда та грип', 'Біль і запалення', 'Шлунково-кишковий тракт', 'Серцево-судинні', 'Вітаміни та мінерали', 'Дерматологія та догляд'] as const;
 
 const productPlural = new Intl.PluralRules('uk-UA');
@@ -96,7 +111,8 @@ export function catalogQuery(params: URLSearchParams, defaultLimit = 20) {
   const page = Number.isSafeInteger(pageValue) && pageValue > 0 ? Math.min(pageValue, 100000) : 1;
   const limitValue = Number(params.get('limit'));
   const limit = Number.isSafeInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : defaultLimit;
-  const sort: Record<string, 1 | -1> = params.get('sort') === 'price_desc' ? { price: -1, _id: 1 } : params.get('sort') === 'newest' ? { createdAt: -1, _id: 1 } : { price: 1, _id: 1 };
+  const sortBy = catalogSortValue(params.get('sort'));
+  const sort: Record<string, 1 | -1> = sortBy === 'price_desc' ? { price: -1, _id: 1 } : sortBy === 'newest' ? { createdAt: -1, _id: 1 } : sortBy === 'price_asc' ? { price: 1, _id: 1 } : { _catalogPopularity: 1, name: 1, _id: 1 };
   const hasFilters = Object.keys(filter).some((key) => key !== 'isDeleted' && key !== 'inventoryOnly' && key !== '$or');
-  return { filter, sort, page, limit, search, hasFilters, minPrice, maxPrice };
+  return { filter, sort, sortBy, page, limit, search, hasFilters, minPrice, maxPrice };
 }

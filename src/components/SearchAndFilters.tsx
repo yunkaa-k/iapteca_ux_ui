@@ -10,7 +10,7 @@ import { SlidersHorizontal, ChevronDown, ArrowDownUp, Check } from 'lucide-react
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { catalogAgeLabel, catalogAgeOptions, catalogCategoryOrder, catalogDosages, catalogProductCount, catalogQuery, catalogResultCount, catalogSelects, dosageForms, type CatalogFacets } from '@/lib/catalog';
+import { catalogSortOptions, catalogSortValue, catalogAgeLabel, catalogAgeOptions, catalogCategoryOrder, catalogDosages, catalogProductCount, catalogQuery, catalogResultCount, catalogSelects, dosageForms, type CatalogFacets } from '@/lib/catalog';
 import type { Category } from '@/lib/types';
 import styles from './Catalog.module.css';
 import { CatalogSearch } from './CatalogSearch';
@@ -41,9 +41,9 @@ function CatalogSelect({ id, label, value, placeholder, options, onChange, disab
 
 function CatalogSort({ value, onChange, disabled }: { value: string; onChange: (value: string) => void; disabled: boolean }) {
   return <Select value={value} onValueChange={onChange} disabled={disabled}>
-    <SelectTrigger id="catalog-sort" className={styles.select} aria-label="Сортування товарів"><SelectValue>{value === 'price_desc' ? 'За ціною: спочатку дорожчі' : value === 'newest' ? 'Спочатку нові' : 'За ціною: спочатку дешевші'}</SelectValue></SelectTrigger>
+    <SelectTrigger id="catalog-sort" className={styles.select} aria-label="Сортування товарів"><SelectValue>{value === 'popular' ? 'За популярністю' : value === 'price_desc' ? 'За ціною: спочатку дорожчі' : value === 'newest' ? 'Спочатку нові' : 'За ціною: спочатку дешевші'}</SelectValue></SelectTrigger>
     <SelectPrimitive.Portal><SelectPrimitive.Content position="popper" side="bottom" align="end" sideOffset={4} className={styles.sortMenu}>
-      <SelectPrimitive.Viewport>{[{ value: 'price_asc', label: 'Спочатку дешевші' }, { value: 'price_desc', label: 'Спочатку дорожчі' }].map(option => <SelectPrimitive.Item className={styles.sortOption} value={option.value} key={option.value}>
+      <SelectPrimitive.Viewport>{catalogSortOptions.map(option => <SelectPrimitive.Item className={styles.sortOption} value={option.value} key={option.value}>
         <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText><SelectPrimitive.ItemIndicator><Image src="/images/catalog/sort-check.svg" width={20} height={20} alt="" /></SelectPrimitive.ItemIndicator>
       </SelectPrimitive.Item>)}</SelectPrimitive.Viewport>
     </SelectPrimitive.Content></SelectPrimitive.Portal>
@@ -196,8 +196,8 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
             </div>
           </details>
         </>;
-  const sortOptions = [{ value: 'price_asc', label: 'Спочатку дешевші' }, { value: 'price_desc', label: 'Спочатку дорожчі' }];
-  const sortLabel = sortOptions.find(option => option.value === params.get('sort'))?.label || 'Спочатку дешевші';
+  const sortOptions = catalogSortOptions;
+  const sortLabel = sortOptions.find(option => option.value === catalogSortValue(params.get('sort')))?.label || 'За популярністю';
   return (
     <div className={styles.page}>
       <nav className={styles.breadcrumbs} aria-label="Навігаційний шлях"><Link href="/">Головна</Link><span aria-hidden="true">/</span>{isMobile && search ? <><Link href="/catalog">Каталог</Link><span aria-hidden="true">/</span><span aria-current="page">Пошук</span></> : <span aria-current="page">Каталог</span>}</nav>
@@ -215,13 +215,13 @@ export function SearchAndFilters({ facets, categories, total, children, queryStr
         {previewFailed && <p className={styles.error} role="alert">Не вдалося підрахувати товари. Можна застосувати фільтри без попереднього підрахунку.</p>}
       </MobilePanel>
       <MobilePanel title="Сортування" sheet open={sortOpen && isMobile} onOpenChange={setSortOpen}>
-        <div role="radiogroup" aria-label="Сортування товарів">{sortOptions.map(option => <button type="button" className={styles.mobileOption} role="radio" aria-checked={(params.get('sort') || 'price_asc') === option.value} key={option.value} onClick={() => { navigate({ sort: option.value }); setSortOpen(false); }}>{option.label}{(params.get('sort') || 'price_asc') === option.value && <Check size={20} aria-hidden="true" />}</button>)}</div>
+        <div role="radiogroup" aria-label="Сортування товарів">{sortOptions.map(option => <button type="button" className={styles.mobileOption} role="radio" aria-checked={catalogSortValue(params.get('sort')) === option.value} key={option.value} onClick={() => { navigate({ sort: option.value }); setSortOpen(false); }}>{option.label}{catalogSortValue(params.get('sort')) === option.value && <Check size={20} aria-hidden="true" />}</button>)}</div>
       </MobilePanel>
       <div className={styles.layout}>
         {!isMobile && <aside className={styles.sidebar} aria-label="Фільтри каталогу">{filterContent}</aside>}
 
         <div className={styles.main} aria-busy={pending}>
-          {!(isMobile && search) && <div className={styles.resultsHeading}><div><h2>{isMobile && query.filter.category ? String(query.filter.category) : search ? 'Результати пошуку' : chips.length ? 'Результати фільтрації' : 'Усі товари'}</h2><p role="status">{pending ? 'Оновлюємо результати…' : isMobile ? catalogProductCount(total) : catalogResultCount(total)}</p></div><div className={styles.sort}><CatalogSort value={params.get('sort') || 'price_asc'} onChange={(value) => navigate({ sort: value })} disabled={pending} /></div></div>}
+          {!(isMobile && search) && <div className={styles.resultsHeading}><div><h2>{isMobile && query.filter.category ? String(query.filter.category) : search ? 'Результати пошуку' : chips.length ? 'Результати фільтрації' : 'Усі товари'}</h2><p role="status">{pending ? 'Оновлюємо результати…' : isMobile ? catalogProductCount(total) : catalogResultCount(total)}</p></div><div className={styles.sort}><CatalogSort value={catalogSortValue(params.get('sort'))} onChange={(value) => navigate({ sort: value })} disabled={pending} /></div></div>}
           {chips.length > 0 && <div className={styles.chips} aria-label="Застосовані фільтри">{chips.map(([key, value]) => {
             const display = key === 'form' ? dosageForms.find((form) => form.value === value)?.label || value : key === 'prescription' ? value === 'required' ? 'Рецептурні' : 'Без рецепта' : key === 'ageGroup' ? catalogAgeLabel(value) || value : value;
             const label = key === 'inStock' || key === 'onSale' ? chipLabels[key] : `${chipLabels[key]}: ${display}${key.endsWith('Price') ? ' грн' : ''}`;

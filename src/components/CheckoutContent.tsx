@@ -95,6 +95,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false, s
     setSubmitted(true);
     const firstError = Object.keys(errors)[0];
     if (firstError) {
+      if (firstError === 'pharmacyId' && !isMobile) { centerPin.current?.focus(); return; }
       const field = document.getElementById('checkout-' + firstError);
       (field?.querySelector('input') || field)?.focus();
       return;
@@ -155,7 +156,7 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false, s
   function renderMap(picker = false) {
     return <div className={styles.mapFrame}><div className={styles.map} aria-label="Мапа аптек"><div className={styles.mapCanvas} style={{ transform: 'scale(' + zoom + ')' }}>
       <Image src="/images/checkout/map.png" alt="" fill sizes="(max-width: 767px) 100vw, 768px" />
-      {DEMO_PHARMACIES.map(p => <button ref={!picker && p.id === 'center' ? centerPin : undefined} className={styles.pin} style={{ left: p.x / 766 * 100 + '%', top: isMobile ? p.y / 240 * 100 + '%' : p.y }} key={p.id} type="button" disabled={pending} aria-label={'Обрати ' + p.name} aria-pressed={(picker ? pharmacyDraft : form.pharmacyId) === p.id} onClick={() => picker ? setPharmacyDraft(p.id) : patch({ receiving: 'pickup', pharmacyId: p.id })}><Image src="/images/checkout/map-pin.svg" alt="" width={isMobile ? 24 : 40} height={isMobile ? 31 : 48} /></button>)}
+      {DEMO_PHARMACIES.map(p => <button ref={!picker && p.id === 'center' ? centerPin : undefined} className={styles.pin} style={{ left: p.x / 766 * 100 + '%', top: isMobile ? p.y / 240 * 100 + '%' : p.y }} key={p.id} type="button" disabled={pending} aria-describedby={!picker && submitted && errors.pharmacyId ? 'checkout-pharmacyId-error' : undefined} aria-label={'Обрати ' + p.name} aria-pressed={(picker ? pharmacyDraft : form.pharmacyId) === p.id} onClick={() => picker ? setPharmacyDraft(p.id) : patch({ receiving: 'pickup', pharmacyId: p.id })}><Image src="/images/checkout/map-pin.svg" alt="" width={isMobile ? 24 : 40} height={isMobile ? 31 : 48} /></button>)}
       <Image className={styles.location} src="/images/checkout/location.svg" alt="Ваше розташування у демонстрації" width={28} height={28} />
     </div><div className={styles.zoom}><button type="button" aria-label="Збільшити мапу" disabled={zoom >= 1.5} onClick={() => setZoom(value => Math.min(1.5, value + .1))}>+</button><button type="button" aria-label="Зменшити мапу" disabled={zoom <= 1} onClick={() => setZoom(value => Math.max(1, value - .1))}>−</button></div></div><span className={styles.attribution}>Map data ©2026 Google</span></div>;
   }
@@ -206,7 +207,9 @@ export function CheckoutContent({ requestId, pickupUnavailablePreview = false, s
             <p className={styles.label}>Аптека для самовивозу *</p>{!isMobile && <p className={styles.legend}><span />Аптеки з наявністю всіх товарів із кошика</p>}
             {renderMap()}
             {isMobile && <p className={styles.legend}>Аптеки з наявністю всіх товарів із кошика</p>}
-            <p className={styles.pharmacy}>{pharmacy ? pharmacy.name + (pharmacy.address ? ', ' + pharmacy.address : '') : 'Аптеку ще не обрано'}</p><button id="checkout-pharmacyId" type="button" className={styles.secondary + (submitted && errors.pharmacyId ? ' ' + styles.invalid : '')} onClick={() => { patch({ receiving: 'pickup' }); if (isMobile) { setPharmacyDraft(form.pharmacyId || 'center'); setPharmacyOpen(true); } else centerPin.current?.focus(); }}>{pharmacy ? 'Змінити аптеку' : 'Обрати аптеку на мапі'}</button>{submitted && errors.pharmacyId && <p className={styles.fieldError}>{errors.pharmacyId}</p>}
+            <p className={styles.pharmacy}>{pharmacy ? pharmacy.name + (pharmacy.address ? ', ' + pharmacy.address : '') : 'Аптеку ще не обрано'}</p>
+            {isMobile && <button id="checkout-pharmacyId" type="button" aria-describedby={submitted && errors.pharmacyId ? 'checkout-pharmacyId-error' : undefined} className={styles.secondary + (submitted && errors.pharmacyId ? ' ' + styles.invalid : '')} onClick={() => { patch({ receiving: 'pickup' }); setPharmacyDraft(form.pharmacyId || 'center'); setPharmacyOpen(true); }}>{pharmacy ? 'Змінити аптеку' : 'Обрати аптеку на мапі'}</button>}
+            {submitted && errors.pharmacyId && <p id="checkout-pharmacyId-error" className={styles.fieldError}>{errors.pharmacyId}</p>}
           </div>}
           {submitted && errors.receiving && <p className={styles.fieldError}>{errors.receiving}</p>}
         </fieldset>

@@ -71,11 +71,22 @@ describe('mobile catalog panels', () => {
 
   it('sorts from the bottom sheet and preserves other filters', () => {
     view('form=tablets');
-    fireEvent.click(screen.getByRole('button', { name: 'Спочатку дешевші' }));
+    fireEvent.click(screen.getByRole('button', { name: 'За популярністю' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Спочатку дорожчі' }));
     const params = new URL(navigation.push.mock.calls[0][0], 'http://localhost').searchParams;
     expect(params.get('sort')).toBe('price_desc');
     expect(params.get('form')).toBe('tablets');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+  it('selects popularity from a price-sorted filtered search and resets pagination', () => {
+    view('search=ібупрофен&form=tablets&sort=price_desc&page=2');
+    fireEvent.click(screen.getByRole('button', { name: 'Спочатку дорожчі' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'За популярністю' }));
+    const params = new URL(navigation.push.mock.calls[0][0], 'http://localhost').searchParams;
+    expect(params.get('sort')).toBe('popular');
+    expect(params.get('search')).toBe('ібупрофен');
+    expect(params.get('form')).toBe('tablets');
+    expect(params.has('page')).toBe(false);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

@@ -56,7 +56,6 @@
 .primary:hover:not(:disabled) { background: var(--iapteca-primary-hover); }
 .primary:disabled { background: #cbd5e1; color: var(--iapteca-muted); cursor: default; }
 .secondary { background: var(--secondary); color: var(--iapteca-primary); border: 1px solid var(--iapteca-border); }
-.pickup .secondary { width: 320px; max-width: 100%; }
 .invalid { border-color: var(--iapteca-error); }
 .summary { display: flex; flex-direction: column; gap: 24px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; padding: 24px; }
 .summaryItems, .otcNotice { display: none; }

@@ -9,6 +9,7 @@ import { Pagination } from '@/components/Pagination';
 import { catalogQuery, facetKeys, toSearchParams, type CatalogFacets, type CatalogParams } from '@/lib/catalog';
 import type { Category, Medication } from '@/lib/types';
 import styles from '@/components/Catalog.module.css';
+import { catalogProducts } from '@/lib/catalog-products';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Каталог товарів | iApteca' };
@@ -30,7 +31,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     MedicationModel.aggregate([{ $match: { isDeleted: { $ne: true }, inventoryOnly: { $ne: true } } }, { $facet: facetPipeline }]),
   ]);
   const page = Math.min(query.page, Math.max(1, Math.ceil(total / query.limit)));
-  const medications = await MedicationModel.find(query.filter).sort(query.sort).skip((page - 1) * query.limit).limit(query.limit).lean();
+  const medications = await catalogProducts(query, page);
   const raw = (aggregated[0] || {}) as Record<string, { _id: string | number | null; count?: number; max?: number }[]>;
   const usedCategories = new Set((raw.categories || []).map(row => row._id));
   const visibleCategories = categories.filter(category => usedCategories.has(category.name));

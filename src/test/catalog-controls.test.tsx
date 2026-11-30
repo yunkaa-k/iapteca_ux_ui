@@ -19,6 +19,19 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); if (originalScrollIntoView) HTMLElement.prototype.scrollIntoView = originalScrollIntoView; else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView'); });
 
 describe('catalog URL controls', () => {
+  it('offers popularity on desktop and preserves filters when selecting it with the keyboard', async () => {
+    navigation.query = 'sort=price_desc&category=Test&page=2';
+    render(view());
+    const trigger = screen.getByRole('combobox', { name: 'Сортування товарів' });
+    act(() => trigger.focus()); fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    const list = await screen.findByRole('listbox');
+    expect(within(list).getAllByRole('option').map(option => option.textContent)).toEqual(['За популярністю', 'Спочатку дешевші', 'Спочатку дорожчі']);
+    const option = within(list).getByRole('option', { name: 'За популярністю' });
+    act(() => option.focus()); fireEvent.keyDown(option, { key: 'Enter' });
+    expect(lastUrl().searchParams.get('sort')).toBe('popular');
+    expect(lastUrl().searchParams.get('category')).toBe('Test');
+    expect(lastUrl().searchParams.has('page')).toBe(false);
+  });
   it('shows short unique age options and navigates using the grouped age', async () => {
     navigation.query = 'ageGroup=';
     render(<SearchAndFilters facets={{ ...facets, ageGroup: ['Від 12 років.', 'Від 12 років; маса тіла — не менше 40 кг.', 'Від 6 років; маса тіла — понад 20 кг.', 'Дорослим; досвіду застосування дітям немає.', 'Дітям — відповідна форма та дозування за призначенням лікаря.'] }} categories={[]} total={0}><p>Results</p></SearchAndFilters>);

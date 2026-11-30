@@ -42,6 +42,7 @@ describe('mobile checkout and payment screens', () => {
     const summary = screen.getByRole('complementary', { name: 'Ваше замовлення' });
     expect(within(summary).getByRole('list')).toHaveTextContent('2 упаковки · 50 грн');
     expect(screen.getByText('Поточні товари не потребують рецепта')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Обрати аптеку на мапі' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Обрати iApteca · Центр' }));
     fireEvent.click(screen.getByRole('button', { name: 'Змінити аптеку' }));
     const picker = screen.getByRole('dialog', { name: 'Аптека для самовивозу' });

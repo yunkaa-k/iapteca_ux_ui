@@ -1,4 +1,19 @@
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      # setup-local.ps1 generates URL-safe usernames and hexadecimal passwords.
+      # directConnection avoids discovering the rs0 member as localhost inside app.
+      MONGODB_URI: mongodb://${MONGO_APP_USERNAME:?Run scripts/setup-local.ps1 first}:${MONGO_APP_PASSWORD:?Run scripts/setup-local.ps1 first}@mongo:27017/iapteca?replicaSet=rs0&authSource=iapteca&directConnection=true
+    depends_on:
+      mongo:
+        condition: service_healthy
+
   mongo:
     image: mongo:7.0
     restart: unless-stopped
