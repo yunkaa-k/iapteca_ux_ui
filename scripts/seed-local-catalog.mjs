@@ -1,4 +1,3 @@
-import { config } from 'dotenv';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import mongoose from 'mongoose';
@@ -23,14 +22,17 @@ const stableId = key => new mongoose.Types.ObjectId(createHash('sha256').update(
 const categoryByName = JSON.parse(readFileSync(new URL('./catalog-categories.json', import.meta.url), 'utf8'));
 const prescriptionByName = JSON.parse(readFileSync(new URL('./catalog-prescriptions.json', import.meta.url), 'utf8'));
 const factsByName = JSON.parse(readFileSync(new URL('../src/lib/data/catalog-facts.json', import.meta.url), 'utf8'));
-config({ path: '.env.local', quiet: true });
+const dockerMode = process.argv.includes('--docker');
+if (!dockerMode) (await import('dotenv')).config({ path: '.env.local', quiet: true });
 let connection;
 let session;
 let step = 'local configuration';
 try {
   const uri = process.env.MONGODB_URI;
   const target = new URL(uri);
-  if (target.protocol !== 'mongodb:' || !['localhost', '127.0.0.1'].includes(target.hostname) || (target.port && target.port !== '27017') || target.pathname !== '/iapteca' || target.searchParams.get('replicaSet') !== 'rs0' || target.searchParams.get('authSource') !== 'iapteca') throw new Error('LocalIaptecaOnly');
+  if (process.argv.slice(2).some(arg => arg !== '--docker')) throw new Error('UnknownSeedArgument');
+  const allowedHosts = dockerMode ? ['mongo'] : ['localhost', '127.0.0.1'];
+  if (target.protocol !== 'mongodb:' || !allowedHosts.includes(target.hostname) || (target.port && target.port !== '27017') || target.pathname !== '/iapteca' || target.searchParams.get('replicaSet') !== 'rs0' || target.searchParams.get('authSource') !== 'iapteca' || (dockerMode && target.searchParams.get('directConnection') !== 'true')) throw new Error('LocalIaptecaOnly');
   for (const product of products) if (!existsSync(`public${product.image}`)) throw new Error('MissingLocalImage');
   connection = await mongoose.createConnection(uri, { autoIndex: false, serverSelectionTimeoutMS: 5000 }).asPromise();
   const db = connection.db;

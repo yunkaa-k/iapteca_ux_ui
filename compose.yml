@@ -1,8 +1,12 @@
+x-iapteca-image: &iapteca-image
+  image: iapteca-local:latest
+  build:
+    context: .
+    dockerfile: Dockerfile
+
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    <<: *iapteca-image
     restart: unless-stopped
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
@@ -10,6 +14,18 @@ services:
       # setup-local.ps1 generates URL-safe usernames and hexadecimal passwords.
       # directConnection avoids discovering the rs0 member as localhost inside app.
       MONGODB_URI: mongodb://${MONGO_APP_USERNAME:?Run scripts/setup-local.ps1 first}:${MONGO_APP_PASSWORD:?Run scripts/setup-local.ps1 first}@mongo:27017/iapteca?replicaSet=rs0&authSource=iapteca&directConnection=true
+    depends_on:
+      mongo:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+
+  seed:
+    <<: *iapteca-image
+    restart: "no"
+    environment:
+      MONGODB_URI: mongodb://${MONGO_APP_USERNAME:?Run scripts/setup-local.ps1 first}:${MONGO_APP_PASSWORD:?Run scripts/setup-local.ps1 first}@mongo:27017/iapteca?replicaSet=rs0&authSource=iapteca&directConnection=true
+    command: ["/bin/sh", "-ec", "node scripts/seed-local-catalog.mjs --docker && node scripts/seed-local-bundles.mjs --docker"]
     depends_on:
       mongo:
         condition: service_healthy

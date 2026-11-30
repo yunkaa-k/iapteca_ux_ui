@@ -18,6 +18,13 @@ ENV NODE_ENV=production \
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/scripts/seed-local-catalog.mjs /app/scripts/seed-local-bundles.mjs /app/scripts/catalog-categories.json /app/scripts/catalog-prescriptions.json ./scripts/
+COPY --from=builder --chown=node:node /app/scripts/seed-status-account.mjs ./scripts/
+COPY --from=builder --chown=node:node /app/src/lib/data/catalog-facts.json ./src/lib/data/catalog-facts.json
+RUN node --check scripts/seed-local-catalog.mjs \
+    && node --check scripts/seed-local-bundles.mjs \
+    && node --check scripts/seed-status-account.mjs \
+    && node -e "require.resolve('mongoose'); require.resolve('bcrypt')"
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

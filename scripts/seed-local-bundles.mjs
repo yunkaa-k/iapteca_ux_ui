@@ -1,4 +1,3 @@
-import { config } from 'dotenv';
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { existsSync } from 'node:fs';
@@ -20,12 +19,15 @@ const kits = [
   { slug: 'sport', name: 'Спортивна аптечка', description: 'Набір для тренувань', purpose: 'Для тренувань', price: 379, contents: { plasters: 1, bandage: 1, gauze: 1, gloves: 1, cold: 1, elastic: 1 } },
 ];
 const stableId = key => new mongoose.Types.ObjectId(createHash('sha256').update('iapteca-bundles-v1:' + key).digest('hex').slice(0, 24));
-config({ path: '.env.local', quiet: true });
+const dockerMode = process.argv.includes('--docker');
+if (!dockerMode) (await import('dotenv')).config({ path: '.env.local', quiet: true });
 let connection, session;
 try {
   const uri = process.env.MONGODB_URI;
   const target = new URL(uri);
-  if (target.protocol !== 'mongodb:' || !['localhost', '127.0.0.1'].includes(target.hostname) || (target.port && target.port !== '27017') || target.pathname !== '/iapteca' || target.searchParams.get('replicaSet') !== 'rs0' || target.searchParams.get('authSource') !== 'iapteca') throw Error('LocalOnly');
+  if (process.argv.slice(2).some(arg => arg !== '--docker')) throw Error('UnknownSeedArgument');
+  const allowedHosts = dockerMode ? ['mongo'] : ['localhost', '127.0.0.1'];
+  if (target.protocol !== 'mongodb:' || !allowedHosts.includes(target.hostname) || (target.port && target.port !== '27017') || target.pathname !== '/iapteca' || target.searchParams.get('replicaSet') !== 'rs0' || target.searchParams.get('authSource') !== 'iapteca' || (dockerMode && target.searchParams.get('directConnection') !== 'true')) throw Error('LocalOnly');
   for (const kit of kits) if (!existsSync('public/images/kits/' + kit.slug + '.png')) throw Error('MissingImage');
   connection = await mongoose.createConnection(uri, { autoIndex: false, serverSelectionTimeoutMS: 5000 }).asPromise();
   const db = connection.db;
