@@ -1,17 +1,17 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
-const query = '(max-width: 767px)';
-function subscribe(notify: () => void) {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const media = window.matchMedia(query);
-  media.addEventListener('change', notify);
-  return () => media.removeEventListener('change', notify);
-}
-const snapshot = () => typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 const serverSnapshot = () => false;
 
-export function useIsMobile() {
+export function useIsMobile(maxWidth = 767) {
+  const query = `(max-width: ${maxWidth}px)`;
+  const subscribe = useCallback((notify: () => void) => {
+    if (typeof window.matchMedia !== 'function') return () => {};
+    const media = window.matchMedia(query);
+    media.addEventListener('change', notify);
+    return () => media.removeEventListener('change', notify);
+  }, [query]);
+  const snapshot = useCallback(() => typeof window.matchMedia === 'function' && window.matchMedia(query).matches, [query]);
   return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 }

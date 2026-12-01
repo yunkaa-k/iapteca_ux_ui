@@ -21,7 +21,7 @@ export function Header() {
   const hydrated = useHydrated();
   const displayedCount = hydrated ? itemsCount : 0;
   const [menuOpen, setMenuOpen] = useState(false);
-  const isMobile = useIsMobile();
+  const isCompact = useIsMobile(960);
   const menuGroups = [
     [{ href: '/catalog', label: 'Каталог', icon: LayoutGrid }, { href: '/prescription', label: 'Рецепт', icon: FileText }, { href: '/delivery', label: 'Доставка та оплата', icon: Truck }, { href: '/about', label: 'Про нас', icon: Info }],
     [{ href: user ? '/profile' : '/login', label: 'Особистий кабінет', icon: UserRound }, { href: '/favorites', label: 'Обране', icon: Heart }],
@@ -33,7 +33,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <div className={styles.brandAndNav}>
-          <button className={styles.mobileMenuButton} type="button" aria-label="Відкрити меню" aria-expanded={menuOpen && isMobile} onClick={() => setMenuOpen(true)}><Image src="/images/mobile/menu.svg" width={18} height={14} alt="" /></button>
+          <button className={styles.mobileMenuButton} type="button" aria-label="Відкрити меню" aria-expanded={menuOpen && isCompact} onClick={() => setMenuOpen(true)}><Image src="/images/mobile/menu.svg" width={18} height={14} alt="" /></button>
           <Link href="/" className={styles.brand} aria-label="iApteca — на головну">
             <Image src="/images/home/brand-emblem.svg" alt="" width={30} height={30} aria-hidden="true" />
             <span>iApteca</span>
@@ -69,7 +69,7 @@ export function Header() {
           </button>
         </div>
       </div>
-      <MobilePanel open={menuOpen && isMobile} onOpenChange={setMenuOpen} title="Меню" brand={<Link className={styles.brand} href="/" onClick={() => setMenuOpen(false)}><Image src="/images/home/brand-emblem.svg" alt="" width={30} height={30} /><span>iApteca</span></Link>} action={mobileCart}>
+      <MobilePanel open={menuOpen && isCompact} onOpenChange={setMenuOpen} title="Меню" brand={<Link className={styles.brand} href="/" onClick={() => setMenuOpen(false)}><Image src="/images/home/brand-emblem.svg" alt="" width={30} height={30} /><span>iApteca</span></Link>} action={mobileCart}>
         <nav aria-label="Мобільна навігація" className={styles.mobileNavigation}>
           {menuGroups.map((group, index) => <div className={styles.menuGroup} key={index}>{group.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setMenuOpen(false)}><Icon size={24} aria-hidden="true" /><span>{label}</span><ChevronRight size={20} aria-hidden="true" /></Link>)}</div>)}
           <div className={styles.menuLanguage}><span>Мова</span><span>UA</span></div>

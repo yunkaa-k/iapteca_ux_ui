@@ -188,15 +188,8 @@
   }
 }
 
-/* Keep desktop controls separate until the mobile header is implemented. */
+/* Switch the entire header before desktop controls stop fitting in one row. */
 @media (max-width: 960px) {
-  .header { height: auto; }
-  .inner { height: auto; flex-wrap: wrap; gap: 12px 18px; padding-block: 12px; }
-  .brandAndNav { max-width: 100%; flex-wrap: wrap; gap: 12px 24px; }
-  .navigation { height: auto; flex-wrap: wrap; gap: 12px 18px; }
-  .actions { max-width: 100%; margin-left: auto; flex-wrap: wrap; gap: 8px 16px; }
-}
-@media (max-width: 767px) {
   .header { height: 64px; }
   .inner { width: calc(100% - 32px); height: 64px; padding: 0; flex-wrap: nowrap; gap: 8px; }
   .brandAndNav { flex-wrap: nowrap; gap: 8px; }
