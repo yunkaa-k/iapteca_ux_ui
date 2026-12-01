@@ -23,10 +23,10 @@ describe('information page navigation', () => {
     expect(screen.getByRole('link', { name: 'Часті запитання' })).toHaveAttribute('href', '/faq');
     expect(screen.getByRole('heading', { name: 'Зв’язок з нами' })).toBeInTheDocument();
   });
-  it('shows the courier fee used in checkout rather than a separate carrier tariff', () => {
+  it('describes courier pricing as address-dependent in the delivery information card', () => {
     render(<DeliveryPage />);
-    expect(screen.getByText('59 грн')).toBeInTheDocument();
+    expect(screen.getByText('Залежно від адреси')).toBeInTheDocument();
     expect(screen.getByText('Безкоштовно')).toBeInTheDocument();
-    expect(screen.queryByText('Залежно від адреси')).not.toBeInTheDocument();
+    expect(screen.queryByText('59 грн')).not.toBeInTheDocument();
   });
 });
