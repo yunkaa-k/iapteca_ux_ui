@@ -44,6 +44,7 @@ describe('order details', () => {
     expect(screen.queryByRole('button', { name: 'Скасувати замовлення' })).not.toBeInTheDocument();
     expect(request).toHaveBeenCalledExactlyOnceWith('/api/orders/' + order._id, expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ status: 'CANCELLED' }) }));
     expect(navigation.refresh).toHaveBeenCalledOnce();
+    expect(navigation.push).not.toHaveBeenCalled();
   });
   it('updates the list when refreshed order data arrives', () => {
     const view = render(<AccountOrders ownerId="owner" orders={[order]} />);

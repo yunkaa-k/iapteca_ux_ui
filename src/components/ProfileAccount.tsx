@@ -57,7 +57,7 @@ export function ProfileAccount({ user, children, initialOrders = false, requestD
       <aside className={styles.sidebar} aria-label="Особистий кабінет">
         <div className={styles.identity}><strong>{profile.name || 'Мій акаунт'}</strong><span>{profile.email}</span></div>
         <button aria-current={!orders ? 'page' : undefined} onClick={() => { setOrders(false); router.push('/profile'); resetNotice(); }}><span className={styles.navIcon}><Image src="/images/account/profile.svg" alt="" width={22} height={22} /></span>Мій профіль</button>
-        <button aria-current={orders ? 'page' : undefined} onClick={() => { setOrders(true); router.push('/profile?tab=orders'); resetNotice(); }}><Image src="/images/account/orders.svg" alt="" width={24} height={24} />Мої замовлення</button>
+        <button aria-current={orders ? 'page' : undefined} onClick={() => { setOrders(true); router.push('/profile?tab=orders'); resetNotice(); }}><Image src="/images/prescription/receipt.svg" alt="" width={24} height={24} />Мої замовлення</button>
         <LogoutDialog><button type="button" className={styles.logout} disabled={pending}><Image src="/images/account/logout.svg" alt="" width={24} height={24} />Вийти з акаунта</button></LogoutDialog>
       </aside>
       <div className={styles.main}>

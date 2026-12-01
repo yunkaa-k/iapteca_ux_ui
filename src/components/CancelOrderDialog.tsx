@@ -27,7 +27,6 @@ export function CancelOrderDialog({ order, onCancelled, className = styles.cance
       setOpen(false);
       onCancelled({ ...order, status: 'CANCELLED', checkout: data.checkout || order.checkout });
       router.refresh();
-      router.push('/order/result?order=' + encodeURIComponent(order._id));
     } catch { setError('Немає зв’язку із сервером. Спробуйте ще раз.'); }
     finally { submitting.current = false; setPending(false); }
   }

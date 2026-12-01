@@ -102,3 +102,6 @@
   .form input:focus-visible { outline-offset: 0; }
   .toast { width: calc(100% - 32px); right: 16px; top: 80px; }
 }
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) { background: var(--iapteca-secondary-hover); }
+}

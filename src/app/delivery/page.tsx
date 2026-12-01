@@ -18,6 +18,6 @@ export default function DeliveryPage() {
       ['Оформіть замовлення', 'Вкажіть контакти, спосіб отримання та оплати.'],
       ['Отримайте замовлення', 'Заберіть в аптеці або дочекайтеся кур’єра.'],
     ].map(([title, text], index) => <li className={styles.card} key={title}><span className={styles.number} aria-hidden="true">{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ol></section>
-    <InformationCta title="Рецептурні препарати">Замовлення з рецептурними препаратами передається в роботу після перевірки рецепта фармацевтом. Оплата онлайн стає доступною після підтвердження рецепта.</InformationCta>
+    <InformationCta title="Знайдіть потрібні ліки">Скористайтеся пошуком за назвою або діючою речовиною та оберіть зручний спосіб отримання.</InformationCta>
   </InformationPage>;
 }

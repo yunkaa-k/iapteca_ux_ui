@@ -140,3 +140,6 @@
   .emptyOrders { gap: 16px; }
   .emptyOrders .primary { min-height: 48px; }
 }
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) { background: var(--iapteca-secondary-hover); }
+}

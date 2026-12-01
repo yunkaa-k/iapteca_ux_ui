@@ -47,7 +47,7 @@
 .buyRow { display: flex; min-height: 60px; padding-bottom: 12px; gap: 12px; align-items: center; }
 .stockZero .buyRow { min-height: 48px; padding-bottom: 0; }
 .quantity { display: flex; align-items: center; justify-content: space-between; flex: 0 0 144px; min-height: 48px; border: 1px solid var(--iapteca-border); border-radius: 12px; }
-.quantity button { width: 40px; min-height: 44px; color: var(--iapteca-primary); cursor: pointer; }
+.quantity button { display: grid; place-items: center; width: 40px; min-height: 44px; color: var(--iapteca-primary); font-size: 22px; line-height: 1; font-weight: 600; cursor: pointer; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px; border-radius: 12px; font: inherit; font-size: 16px; line-height: 22px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .primary { background: var(--iapteca-primary); color: white; flex: 1; text-align: center; }
 .primary:hover:not(:disabled) { background: var(--iapteca-primary-hover); }
@@ -197,4 +197,7 @@
   .comparisonHeader { flex-wrap: wrap; gap: 12px; }
   .comparison table { min-width: 580px; }
   .comparison th:first-child { width: 140px; }
+}
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) { background: var(--iapteca-secondary-hover); }
 }

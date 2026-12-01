@@ -95,7 +95,9 @@
   .heading { flex-direction: column-reverse; align-items: stretch; gap: 24px; }
   .heading h1, .page > h1 { font-size: 28px; line-height: 36px; }
   .heading a { min-height: 44px; padding: 10px 0; }
-  .progress { gap: 8px; padding: 12px 8px; align-items: flex-start; }
+  .progress { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 12px 8px; align-items: flex-start; }
+  .progress:has(li:nth-child(4)) { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .progress:has(li:nth-child(4)) li { font-size: 11px; line-height: 16px; font-weight: 400; overflow-wrap: anywhere; }
   .progress li { flex-direction: column; text-align: center; height: auto; font-size: 12px; line-height: 18px; min-width: 0; }
   .progress span { flex-shrink: 0; }
   .layout { gap: 24px; }
@@ -147,4 +149,7 @@
   .errorCard { padding: 24px 16px; }
   .recoveryActions { flex-direction: column; }
   .recoveryActions > button { width: 100%; }
+}
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) { background: var(--iapteca-secondary-hover); }
 }

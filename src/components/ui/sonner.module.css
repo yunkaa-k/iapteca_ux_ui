@@ -1,6 +1,6 @@
 .toast { position: relative; display: flex; align-items: center; gap: 12px; width: 440px; min-height: 72px; padding: 16px 52px 16px 16px; border: 1px solid #b9e9e7; border-radius: 14px; background: #fff; box-shadow: 0 12px 24px rgb(16 37 65 / 14%); font-family: var(--font-iapteca), sans-serif; color: var(--iapteca-success-ink); }
 .title { font-size: 16px; font-weight: 600; line-height: 22px; }
-.description { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--iapteca-text-secondary); overflow-wrap: anywhere; }
+.toast .description { margin-top: 4px; font-size: 13px; line-height: 20px; color: var(--iapteca-text-secondary); opacity: 1; overflow-wrap: anywhere; }
 .description span, .description a { display: block; }
 .description a { color: var(--iapteca-primary); text-decoration: underline; }
 .icon { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; margin: 0; background: var(--iapteca-success-surface); border-radius: 50%; }

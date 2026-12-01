@@ -73,7 +73,7 @@
   .step { padding: 16px; gap: 12px; }
   .number { width: 32px; height: 32px; flex-basis: 32px; }
   .guidance, .summary { padding: 16px; gap: 16px; }
-  .progress { padding: 12px 8px; gap: 8px; }
+  .progress { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 12px 8px; gap: 8px; }
   .progress li { min-width: 0; flex-direction: column; text-align: center; font-size: 12px; line-height: 18px; }
   .progress span { flex-shrink: 0; }
   .verification { padding: 16px; border: 1px solid var(--iapteca-border); border-radius: 16px; background: white; }
@@ -85,7 +85,7 @@
   .attachment { width: 100%; flex-basis: 100%; padding: 12px; }
   .product p { line-height: 20px; }
   .navigation > a:not(.primary) { font-size: 14px; line-height: 20px; min-height: 44px; display: flex; align-items: center; }
-  .progress li { font-size: 11px; line-height: 16px; font-weight: 400; }
+  .progress li { font-size: 11px; line-height: 16px; font-weight: 400; overflow-wrap: anywhere; }
   .summaryItems { display: flex; flex-direction: column; gap: 16px; list-style: none; margin: 0; padding: 0; }
   .summaryItems li { display: flex; align-items: center; gap: 12px; min-height: 56px; }
   .summaryPhoto { position: relative; width: 56px; height: 56px; flex: 0 0 56px; }

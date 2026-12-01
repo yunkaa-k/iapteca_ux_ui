@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import { CircleHelp } from 'lucide-react';
 import type { ReactNode } from 'react';
 import styles from './InformationPage.module.css';
 
@@ -14,7 +14,7 @@ export function InformationPage({ breadcrumb, title, introduction, children }: {
 }
 
 export function InformationCta({ title, children, href = '/catalog', label = 'Перейти до каталогу', icon }: { title: string; children: ReactNode; href?: string; label?: string; icon?: string }) {
-  return <aside className={styles.cta}><div><h2>{icon && <Image src={icon} alt="" width={24} height={24} />}{title}</h2><p>{children}</p></div><Link className={styles.primary} href={href}>{label}</Link></aside>;
+  return <aside className={styles.cta}><div><h2>{icon && <CircleHelp className={styles.helpIcon} width={24} height={24} aria-hidden="true" />}{title}</h2><p>{children}</p></div><Link className={styles.primary} href={href}>{label}</Link></aside>;
 }
 
 export function PharmacyCards() {

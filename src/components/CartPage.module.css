@@ -23,7 +23,7 @@
 .bottom { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-top: 12px; }
 .quantityLabel { margin: 0 0 8px; color: var(--iapteca-muted); font-size: 13px; }
 .quantity { display: flex; align-items: center; justify-content: space-between; width: 144px; height: 44px; border: 1px solid var(--iapteca-border); border-radius: 12px; }
-.quantity button { width: 40px; height: 40px; color: var(--iapteca-primary); cursor: pointer; }
+.quantity button { display: grid; place-items: center; width: 40px; height: 40px; color: var(--iapteca-primary); font-size: 22px; line-height: 1; font-weight: 600; cursor: pointer; }
 .linePrice { display: flex; flex-direction: column; gap: 6px; text-align: right; }
 .linePrice span { font-size: 13px; color: var(--iapteca-text-secondary); }
 .linePrice strong { font-size: 20px; color: var(--iapteca-heading); }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ProductCard } from './ProductCard';
+import { feedbackToastId } from './ProductFeedback';
 import { useFavoritesStore } from '@/lib/store/favoritesStore';
 import { useCartStore } from '@/lib/store/cartStore';
 import { useHydrated } from '@/lib/useHydrated';
@@ -45,11 +46,12 @@ export function FavoritesPage() {
         added++;
       }
       if (added) toast.success(`Додано до кошика: ${added}`, {
+        id: feedbackToastId,
         description: added < items.length ? 'Недоступні товари та позиції з максимальною кількістю пропущено.' : undefined,
       });
-      else toast.info('Немає доступних товарів для додавання', { description: 'Перевірте наявність або кількість у кошику.' });
+      else toast.info('Немає доступних товарів для додавання', { id: feedbackToastId, description: 'Перевірте наявність або кількість у кошику.' });
     } catch {
-      toast.error('Не вдалося перевірити наявність товарів. Спробуйте ще раз.');
+      toast.error('Не вдалося перевірити наявність товарів. Спробуйте ще раз.', { id: feedbackToastId });
     } finally {
       setAdding(false);
     }
