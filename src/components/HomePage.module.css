@@ -4,6 +4,7 @@
 }
 
 .hero {
+  --hero-visual-width: min(900px, 64%);
   position: relative;
   isolation: isolate;
   min-height: 600px;
@@ -15,7 +16,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   z-index: -2;
-  width: min(900px, 64%);
+  width: var(--hero-visual-width);
   height: 100%;
 }
 
@@ -27,10 +28,11 @@
 .heroFade {
   position: absolute;
   z-index: -1;
-  inset: 0 auto 0 32.6%;
-  width: 14%;
+  /* Figma: a 190px transition starting 70px before the image's left edge. */
+  inset: 0 calc(var(--hero-visual-width) - 120px) 0 auto;
+  width: 190px;
   pointer-events: none;
-  background: linear-gradient(90deg, #eaf4fd 0%, rgb(234 244 253 / 82%) 60%, rgb(234 244 253 / 0%) 100%);
+  background: linear-gradient(90deg, #ebf2ff 70px, rgb(234 244 253 / 80%) 62%, rgb(234 244 253 / 0%) 100%);
 }
 
 .heroInner,
